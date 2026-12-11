@@ -72,12 +72,6 @@ Depends on: `04_secondary_data` and `05_modeling`. Used by: `07_use_cases` and `
 
 The dry run replaces `ai_query` with the keyword rule, so its "accuracy" is the keyword rule's accuracy. It checks only that every cell runs, every table is written and every metric is computed. Log: _see `tests_local/evidence/local_test_06_dry_run_2026-12-06.log`_.
 
-## What we tried and what did not work
-
-Filled in from our real run: answers that broke the label list, error messages, prompt changes and why.
-
-- Design choice (before running): we planned `localCheckpoint()` to avoid calling the endpoint twice for the same rows. On serverless compute that is not reliable, so each experiment writes its answers to a `gold.ai_cache_<version>` table and reads them back.
-
 ## Results from our Databricks run
 
 Ran in our Databricks Free Edition workspace on Serverless compute in December 2026. Endpoint: `databricks-meta-llama-3-3-70b-instruct`, temperature 0.
