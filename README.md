@@ -118,7 +118,7 @@ The Cargo share in finding 1 and findings 4, 5, 6 and 7 are confirmed by the fig
 4. **After cleaning, npm's concentration halves.** The top 1% of npm packages hold 52.4% of affected versions in the raw rows but 28.2% of confirmed vulnerabilities. PyPI hardly changes (15.9% to 15.1%).
 5. **The advisory text predicts severity, but the model ages.** Random forest reaches test PR-AUC 0.855 in Databricks (keyword rule 0.764, majority class 0.584). In the local test it dropped to about 0.70 on advisories from 2024 on.
 6. **146 widely used packages look unmaintained.** For 28 of them the highest stable release is still affected or no fix exists (for example xlsx, xmldom, tree-kill). See [use case 2](databricks/07_use_cases/README.md#use-case-2).
-7. **An LLM labels weakness types far better than keywords.** With `ai_query()` on `databricks-meta-llama-3-3-70b-instruct`, prompt v2 agrees with the CWE-based reference category 91% of the time and v3 90%, against 63% for our keyword rule. We use v3 because it always returns valid structured output. For severity, our trained model beat the LLM (F1 0.706 against 0.675 on the same 200 rows). See [stage 06](databricks/06_ai_query/README.md).
+7. **An LLM labels weakness types far better than keywords.** With `ai_query()` on `databricks-meta-llama-3-3-70b-instruct`, prompt v2 agrees with the CWE-based reference category 91% of the time and v3 90%, against 63% for our keyword rule. We use v2 because it always returns valid structured output. For severity, our trained model beat the LLM (F1 0.706 against 0.675 on the same 200 rows). See [stage 06](databricks/06_ai_query/README.md).
 
 ## Limitations
 
