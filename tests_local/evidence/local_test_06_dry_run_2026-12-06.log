@@ -1,0 +1,158 @@
+DRY_RUN NOTE: This local test used keyword rules instead of ai_query. The results are from the keyword-based stub, not an actual LLM endpoint.
+
+LOCAL SPARK EXECUTION: 2026-12-06; local PySpark 4.0.1 (4 cores).
+The recorded run used the full project data and tests_local/run_notebook_locally.py. Spark progress bars and JVM warnings are not included in this log.
+
+
+===== 06_ai_query.py =====
+
+----- cell 2 -----
+DRY_RUN: ai_query was replaced by a keyword-based stub; the recorded results are not LLM endpoint results and retain DRY_RUN labels.
+Endpoint: databricks-meta-llama-3-3-70b-instruct
+
+----- cell 4 -----
+
+Vulnerability advisories: 13464
+...with exactly one reference category from GitHub CWE IDs: 5397
++----------------------------------------+-----+
+|                      reference_category|count|
++----------------------------------------+-----+
+|              Cross-site scripting (XSS)| 1010|
+|Injection (SQL, command, code, template)|  869|
+|     Denial of service (including ReDoS)|  658|
+|           Path traversal or file access|  573|
+|                           Memory safety|  468|
+|    Authentication or authorization flaw|  425|
+|                    Information exposure|  397|
+|                     Prototype pollution|  342|
+|                       Malicious package|  337|
+|          Request forgery (CSRF or SSRF)|  223|
+|                  Unsafe deserialization|   95|
++----------------------------------------+-----+
+
+----- cell 6 -----
+
+----- cell 8 -----
+
+[A type] keyword rule baseline: rows=200.000, invalid_answer_rate=0.000, accuracy=0.630, macro_f1=0.585
+
+----- cell 10 -----
+v1: 20 rows in 2.0 s
+v1 answers that exactly match one of our labels: 20 of 20
++-------------------+----------------------------------------+----------------------------------------+
+|            vuln_id|                      reference_category|                               ai_answer|
++-------------------+----------------------------------------+----------------------------------------+
+|GHSA-8ph8-9q2j-c3rq|Injection (SQL, command, code, template)|Injection (SQL, command, code, template)|
+|GHSA-5jcf-c5rg-rmm8|          Request forgery (CSRF or SSRF)|          Request forgery (CSRF or SSRF)|
+|GHSA-22x7-vwh9-5w4g|                           Memory safety|Injection (SQL, command, code, template)|
+|GHSA-45pg-36p6-83v9|Injection (SQL, command, code, template)|                       Malicious package|
+|GHSA-h68q-55jf-x68w|                     Prototype pollution|                     Prototype pollution|
+|GHSA-r2qc-w64x-6j54|              Cross-site scripting (XSS)|              Cross-site scripting (XSS)|
+|GHSA-77xq-7c6p-6xp6|Injection (SQL, command, code, template)|Injection (SQL, command, code, template)|
+|GHSA-j3qq-qvc8-c6g7|                       Malicious package|                       Malicious package|
+|GHSA-9w4f-3v37-6f75|                    Information exposure|    Authentication or authorization flaw|
+|GHSA-vh4f-fgpp-x8x2|     Denial of service (including ReDoS)|     Denial of service (including ReDoS)|
++-------------------+----------------------------------------+----------------------------------------+
+
+----- cell 12 -----
+v2: 200 rows in 0.9 s
+[A type] v2 label list: rows=200.000, invalid_answer_rate=0.000, accuracy=0.630, macro_f1=0.585
+
+----- cell 14 -----
+v3: 200 rows in 0.8 s
+[A type] v3 structured output: rows=200.000, invalid_answer_rate=0.000, accuracy=0.630, macro_f1=0.585
+v3_repeat: 30 rows in 0.8 s
+[A type] v3 repeat agreement: rows=30.000, agreement=1.000
+Largest v3-to-reference category disagreements (reference -> AI):
++----------------------------------------+----------------------------------------+-----+
+|                      reference_category|                             ai_category|count|
++----------------------------------------+----------------------------------------+-----+
+|Injection (SQL, command, code, template)|                                   Other|    9|
+|Injection (SQL, command, code, template)|                       Malicious package|    8|
+|              Cross-site scripting (XSS)|                       Malicious package|    7|
+|                           Memory safety|                                   Other|    6|
+|    Authentication or authorization flaw|                                   Other|    6|
+|           Path traversal or file access|                       Malicious package|    6|
+|          Request forgery (CSRF or SSRF)|                       Malicious package|    3|
+|           Path traversal or file access|Injection (SQL, command, code, template)|    3|
+|                           Memory safety|     Denial of service (including ReDoS)|    3|
+|                    Information exposure|                                   Other|    3|
++----------------------------------------+----------------------------------------+-----+
+
+Recorded error messages:
++-------+--------+
+|vuln_id|ai_error|
++-------+--------+
++-------+--------+
+
+----- cell 16 -----
+[B severity] LLM zero-shot: rows=200.000, answered=200.000, precision_1=0.794, recall_1=0.257, f1_1=0.388, accuracy=0.575
+[B severity] Spark ML chosen model (same rows): rows=200.000, answered=200.000, precision_1=0.612, recall_1=0.857, f1_1=0.714, accuracy=0.640
+
+----- cell 18 -----
+
+notes_v1: 20 rows in 1.5 s
+[C notes] notes_v1: rows=20.000, share_numbers_supported=1.000
++---------------+------------------+--------------------------+------------------+----------------+--------+-------------------------+
+|package_manager|      package_name|                      note|numbers_checked_ok|  prompt_version|endpoint|               run_at_utc|
++---------------+------------------+--------------------------+------------------+----------------+--------+-------------------------+
+|          cargo|aliyundrive-webdav|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|          cargo|         aws-sigv4|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|          cargo|          wasmtime|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|          cargo| cranelift-codegen|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|          cargo|      biscuit-auth|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|            npm|            rsshub|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|            npm|          firebase|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|            npm|            gatsby|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|            npm|  @budibase/server|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|            npm|              next|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|           pypi|                cg|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|           pypi|          sickrage|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|           pypi|     homeassistant|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|           pypi|           litellm|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|           pypi|strawberry-graphql|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|       rubygems|        actionpack|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|       rubygems|      activerecord|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|       rubygems|     activesupport|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|       rubygems|               avo|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
+|       rubygems|      actionmailer|Stub note for the dry run.|              true|notes_v1_DRY_RUN|    stub|2026-12-06T05:48:46+00:00|
++---------------+------------------+--------------------------+------------------+----------------+--------+-------------------------+
+
+----- cell 20 -----
+Distinct descriptions to label: 9498
+v3_full: 9498 rows in 1.0 s
+Labelled advisories: 13464 | valid labels: 13464 | errors: 0
+
+----- cell 22 -----
+=== 06 ai_query summary ===
+Endpoint: stub (dry run) | sample size: 200 | full run: True
+  A type      keyword rule baseline_DRY_RUN        rows                     200.000
+  A type      keyword rule baseline_DRY_RUN        invalid_answer_rate      0.000
+  A type      keyword rule baseline_DRY_RUN        accuracy                 0.630
+  A type      keyword rule baseline_DRY_RUN        macro_f1                 0.585
+  A type      v2 label list_DRY_RUN                rows                     200.000
+  A type      v2 label list_DRY_RUN                invalid_answer_rate      0.000
+  A type      v2 label list_DRY_RUN                accuracy                 0.630
+  A type      v2 label list_DRY_RUN                macro_f1                 0.585
+  A type      v3 structured output_DRY_RUN         rows                     200.000
+  A type      v3 structured output_DRY_RUN         invalid_answer_rate      0.000
+  A type      v3 structured output_DRY_RUN         accuracy                 0.630
+  A type      v3 structured output_DRY_RUN         macro_f1                 0.585
+  A type      v3 repeat agreement_DRY_RUN          rows                     30.000
+  A type      v3 repeat agreement_DRY_RUN          agreement                1.000
+  B severity  LLM zero-shot_DRY_RUN                rows                     200.000
+  B severity  LLM zero-shot_DRY_RUN                answered                 200.000
+  B severity  LLM zero-shot_DRY_RUN                precision_1              0.794
+  B severity  LLM zero-shot_DRY_RUN                recall_1                 0.257
+  B severity  LLM zero-shot_DRY_RUN                f1_1                     0.388
+  B severity  LLM zero-shot_DRY_RUN                accuracy                 0.575
+  B severity  Spark ML chosen model (same rows)_DRY_RUN rows                     200.000
+  B severity  Spark ML chosen model (same rows)_DRY_RUN answered                 200.000
+  B severity  Spark ML chosen model (same rows)_DRY_RUN precision_1              0.612
+  B severity  Spark ML chosen model (same rows)_DRY_RUN recall_1                 0.857
+  B severity  Spark ML chosen model (same rows)_DRY_RUN f1_1                     0.714
+  B severity  Spark ML chosen model (same rows)_DRY_RUN accuracy                 0.640
+  C notes     notes_v1_DRY_RUN                     rows                     20.000
+  C notes     notes_v1_DRY_RUN                     share_numbers_supported  1.000
+
+06_ai_query.py finished in 42.5 s

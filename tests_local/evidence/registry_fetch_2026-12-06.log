@@ -1,0 +1,43 @@
+Registry fetch recorded for 4,412 packages (202 already in the cache)
+  250 / 4,210 packages
+  500 / 4,210 packages
+  750 / 4,210 packages
+  1,000 / 4,210 packages
+  1,250 / 4,210 packages
+  1,500 / 4,210 packages
+  1,750 / 4,210 packages
+  2,000 / 4,210 packages
+  2,250 / 4,210 packages
+  2,500 / 4,210 packages
+  2,750 / 4,210 packages
+  3,000 / 4,210 packages
+  3,250 / 4,210 packages
+  3,500 / 4,210 packages
+  3,750 / 4,210 packages
+  4,000 / 4,210 packages
+{
+ "cargo": {
+  "packages": 145,
+  "found": 141,
+  "not_found": 4,
+  "errors": 0
+ },
+ "npm": {
+  "packages": 2721,
+  "found": 2720,
+  "not_found": 1,
+  "errors": 0
+ },
+ "pypi": {
+  "packages": 1119,
+  "found": 1116,
+  "not_found": 3,
+  "errors": 0
+ },
+ "rubygems": {
+  "packages": 427,
+  "found": 422,
+  "not_found": 5,
+  "errors": 0
+ }
+}

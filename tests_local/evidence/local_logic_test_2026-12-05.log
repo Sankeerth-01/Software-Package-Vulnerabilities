@@ -1,0 +1,300 @@
+LOCAL SPARK EXECUTION: 2026-12-06; local PySpark 4.0.1 (4 cores).
+The recorded run used the full project data and tests_local/run_notebook_locally.py.
+
+===== 01_bronze_ingest.py =====
+
+----- cell 3 -----
+Catalog: spark_catalog
+Source file: /tmp/p3fixture/data.csv
+Bronze table: spark_catalog.bronze.associations_raw
+
+----- cell 5 -----
+Schema ready: spark_catalog.bronze
+Schema ready: spark_catalog.silver
+Schema ready: spark_catalog.gold
+
+----- cell 7 -----
+FAIL file size in bytes: expected 820011561, observed 819172157
+
+----- cell 9 -----
+
+Stage 2:>                                                          (0 + 1) / 1]
+
+                                                                                
+Wrote spark_catalog.bronze.associations_raw in 10.9 s
+
+----- cell 11 -----
+
+Stage 21:===========================================>              (3 + 1) / 4]
+
+                                                                                
+PASS Bronze row count: expected 911279, observed 911279
+PASS source columns in order: expected ['package_name', 'package_manager', 'version_name', 'vuln_id', 'vuln_impact', 'vuln_description'], observed ['package_name', 'package_manager', 'version_name', 'vuln_id', 'vuln_impact', 'vuln_description']
+PASS source_row runs 1..N with no gaps: expected (1, 911279, 911279), observed (1, 911279, 911279)
+PASS rows per ecosystem: expected {'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems': 84452}, observed {'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems': 84452}
+PASS distinct package_name: expected 17153, observed 17153
+PASS distinct package_manager: expected 4, observed 4
+PASS distinct version_name: expected 86436, observed 86436
+PASS distinct vuln_id: expected 24586, observed 24586
+PASS distinct vuln_impact: expected 78, observed 78
+PASS distinct vuln_description: expected 21706, observed 21706
+Null or blank values per column: {'package_name': 0, 'package_manager': 0, 'version_name': 0, 'vuln_id': 0, 'vuln_impact': 0, 'vuln_description': 0}
++---------------------------------+------------------------------------------------------------+------------------------------------------------------------+------+
+|                            check|                                                    expected|                                                    observed|passed|
++---------------------------------+------------------------------------------------------------+------------------------------------------------------------+------+
+|               file size in bytes|                                                   820011561|                                                   819172157| false|
+|                 Bronze row count|                                                      911279|                                                      911279|  true|
+|          source columns in order|['package_name', 'package_manager', 'version_name', 'vuln...|['package_name', 'package_manager', 'version_name', 'vuln...|  true|
+|source_row runs 1..N with no gaps|                                         (1, 911279, 911279)|                                         (1, 911279, 911279)|  true|
+|               rows per ecosystem|{'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems'...|{'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems'...|  true|
+|            distinct package_name|                                                       17153|                                                       17153|  true|
+|         distinct package_manager|                                                           4|                                                           4|  true|
+|            distinct version_name|                                                       86436|                                                       86436|  true|
+|                 distinct vuln_id|                                                       24586|                                                       24586|  true|
+|             distinct vuln_impact|                                                          78|                                                          78|  true|
+|        distinct vuln_description|                                                       21706|                                                       21706|  true|
++---------------------------------+------------------------------------------------------------+------------------------------------------------------------+------+
+
+
+----- cell 13 -----
+
++----------+---------------+-----------------+------------+-------------------+-----------+------------------------------------------------------------+
+|source_row|package_manager|     package_name|version_name|            vuln_id|vuln_impact|                                           description_start|
++----------+---------------+-----------------+------------+-------------------+-----------+------------------------------------------------------------+
+|    824093|          cargo|crossbeam-channel|       0.4.3|GHSA-v5m7-53cv-f3hx|        8.1|### Impact The affected version of this crates the `bound...|
+|         1|            npm|    @angular/core|  6.0.0-rc.5|GHSA-c75v-2vq8-878f|        5.4|A vulnerability was found in Angular up to 11.0.4/11.1.0-...|
+|    375127|           pypi|           future|       0.0.2|   PYSEC-2022-42991|        0.0|An issue discovered in Python Charmers Future 0.18.2 and ...|
+|    826828|       rubygems|      addressable|       2.3.5|GHSA-jxhc-q857-3j6g|        7.5|### Impact Within the URI template implementation in Addr...|
++----------+---------------+-----------------+------------+-------------------+-----------+------------------------------------------------------------+
+
+
+----- cell 15 -----
++-----------+-------------+----------+----------+-----------+-------------------------+-----------------------+-------------+
+|bronze_rows|checks_passed|checks_run|file_bytes|file_sha256|               run_at_utc|            source_file|spark_version|
++-----------+-------------+----------+----------+-----------+-------------------------+-----------------------+-------------+
+|     911279|           10|        11| 819172157|not checked|2026-12-05T23:33:23+00:00|/tmp/p3fixture/data.csv|        4.0.1|
++-----------+-------------+----------+----------+-----------+-------------------------+-----------------------+-------------+
+
+
+----- cell 17 -----
+=== 01 Bronze summary ===
+Bronze table: spark_catalog.bronze.associations_raw
+File bytes: 819172157 | SHA256 checked: False
+Rows: 911279
+Checks passed: 10 of 11
+Failed checks: ['file size in bytes']
+
+01_bronze_ingest.py finished in 19.2 s
+
+===== 02_silver_clean.py =====
+
+----- cell 2 -----
+Reading spark_catalog.bronze.associations_raw
+
+----- cell 4 -----
+
+Stage 58:===========================================>              (3 + 1) / 4]
+
+                                                                                
+
+Stage 79:===========================================>              (3 + 1) / 4]
+
+Stage 85:===========================================>              (3 + 1) / 4]
+
+                                                                                
+Raw rows: 911,279
+Distinct full records: 884,137 (so 27,142 exact repeats)
+Ecosystem/package/version/advisory keys that appear more than once: 9,242
+Non-empty scores that are not numbers: 0
++----------+----------------+---------------+----------+-------------+----------+---------+------+-------------------------+----------------------+---------------+
+|blank_rows|          column|distinct_values|max_length|median_length|min_length|null_rows|  rows|rows_with_carriage_return|rows_with_outer_spaces|          stage|
++----------+----------------+---------------+----------+-------------+----------+---------+------+-------------------------+----------------------+---------------+
+|       0.0|    package_name|        17153.0|     213.0|          9.0|       1.0|      0.0|911279|                      0.0|                   0.0|before_cleaning|
+|       0.0| package_manager|            4.0|       8.0|          4.0|       3.0|      0.0|911279|                      0.0|                   0.0|before_cleaning|
+|       0.0|    version_name|        86436.0|      63.0|          6.0|       1.0|      0.0|911279|                      0.0|                   0.0|before_cleaning|
+|       0.0|         vuln_id|        24586.0|      21.0|         19.0|      10.0|      0.0|911279|                      0.0|                   0.0|before_cleaning|
+|       0.0|     vuln_impact|           78.0|       4.0|          3.0|       3.0|      0.0|911279|                      0.0|                   0.0|before_cleaning|
+|       0.0|vuln_description|        21706.0|   29190.0|        511.0|      27.0|      0.0|911279|                      0.0|              168672.0|before_cleaning|
++----------+----------------+---------------+----------+-------------+----------+---------+------+-------------------------+----------------------+---------------+
+
+
+----- cell 6 -----
+Identifiers changed by trimming: {'package_name': 0, 'package_manager': 0, 'version_name': 0, 'vuln_id': 0}
+
+----- cell 8 -----
+
+----- cell 10 -----
+
+Stage 101:>                                                        (0 + 4) / 8]
+
+Stage 104:>                                                        (0 + 4) / 8]
+
+Stage 104:==============>                                          (2 + 4) / 8]
+
+Stage 104:==========================================>              (6 + 2) / 8]
+
+                                                                                
+
+Wrote spark_catalog.silver.associations and spark_catalog.silver.quarantine in 24.2 s
+
+----- cell 12 -----
+
+Stage 121:===========>                                             (1 + 4) / 5]
+
+Stage 121:==================================>                      (3 + 2) / 5]
+
+Stage 123:>                                                        (0 + 4) / 8]
+
+Stage 123:=================================================>       (7 + 1) / 8]
+
+                                                                                
+
+Stage 175:>                                                        (0 + 4) / 5]
+
+Stage 175:==================================>                      (3 + 2) / 5]
+
+                                                                                
+PASS [after_cleaning] raw rows: expected 911279, observed 911279
+PASS [after_cleaning] rows kept: expected 884137, observed 884137
+PASS [after_cleaning] exact duplicates removed: expected 27142, observed 27142
+PASS [after_cleaning] rows quarantined: expected 0, observed 0
+PASS [after_cleaning] raw rows = kept copies + quarantined: expected 911279, observed 911279
+PASS [after_cleaning] conflicting key groups: expected 0, observed 0
+PASS [after_cleaning] null or blank identifiers: expected {'package_name': 0, 'package_manager': 0, 'version_name': 0, 'vuln_id': 0}, observed {'package_name': 0, 'package_manager': 0, 'version_name': 0, 'vuln_id': 0}
+PASS [after_cleaning] repeated full records after cleaning: expected 0, observed 0
+PASS [after_cleaning] association key unique when no conflict: expected 0, observed 0
+PASS [after_cleaning] score status counts: expected {'valid_recorded': 665288, 'zero_recorded': 218849}, observed {'valid_recorded': 665288, 'zero_recorded': 218849}
+PASS [after_cleaning] scores inside 0..10: expected True, observed True
+PASS [after_cleaning] rows kept per ecosystem: expected {'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems': 57310}, observed {'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems': 57310}
++---------------------------------------+------------------------------------------------------------+------------------------------------------------------------+------+--------------+
+|                                  check|                                                    expected|                                                    observed|passed|         stage|
++---------------------------------------+------------------------------------------------------------+------------------------------------------------------------+------+--------------+
+|                               raw rows|                                                      911279|                                                      911279|  true|after_cleaning|
+|                              rows kept|                                                      884137|                                                      884137|  true|after_cleaning|
+|               exact duplicates removed|                                                       27142|                                                       27142|  true|after_cleaning|
+|                       rows quarantined|                                                           0|                                                           0|  true|after_cleaning|
+|   raw rows = kept copies + quarantined|                                                      911279|                                                      911279|  true|after_cleaning|
+|                 conflicting key groups|                                                           0|                                                           0|  true|after_cleaning|
+|              null or blank identifiers|{'package_name': 0, 'package_manager': 0, 'version_name':...|{'package_name': 0, 'package_manager': 0, 'version_name':...|  true|after_cleaning|
+|   repeated full records after cleaning|                                                           0|                                                           0|  true|after_cleaning|
+|association key unique when no conflict|                                                           0|                                                           0|  true|after_cleaning|
+|                    score status counts|         {'valid_recorded': 665288, 'zero_recorded': 218849}|         {'valid_recorded': 665288, 'zero_recorded': 218849}|  true|after_cleaning|
+|                    scores inside 0..10|                                                        True|                                                        True|  true|after_cleaning|
+|                rows kept per ecosystem|{'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems'...|{'cargo': 2735, 'npm': 375126, 'pypi': 448966, 'rubygems'...|  true|after_cleaning|
++---------------------------------------+------------------------------------------------------------+------------------------------------------------------------+------+--------------+
+
+
+----- cell 14 -----
+Exact duplicate records removed by ecosystem:
++---------------+-------------------+--------------------+
+|package_manager|records_with_copies|extra_copies_removed|
++---------------+-------------------+--------------------+
+|       rubygems|               9242|               27142|
++---------------+-------------------+--------------------+
+
++---------------+------------+------------+-------------------+--------------+-------------------+----------------+
+|package_manager|package_name|version_name|            vuln_id|severity_score|source_multiplicity|first_source_row|
++---------------+------------+------------+-------------------+--------------+-------------------+----------------+
+|       rubygems|    nokogiri|      1.14.0|GHSA-r95h-9x8f-r3f7|           0.0|                 11|          839236|
+|       rubygems|    nokogiri|      1.14.0|GHSA-r3w4-36x6-7r99|           0.0|                 11|          839203|
+|       rubygems|    nokogiri|      1.14.0|GHSA-pxvg-2qj5-37jq|           0.0|                 11|          839214|
+|       rubygems|    nokogiri|      1.14.0|GHSA-vcc3-rw6f-jv97|           0.0|                 11|          839247|
+|       rubygems|    nokogiri|      1.14.0|GHSA-xc9x-jj77-9p9j|           0.0|                 11|          839225|
+|       rubygems|    nokogiri|      1.14.0|GHSA-5mwf-688x-mr7x|           0.0|                 11|          839258|
+|       rubygems|    nokogiri|      1.14.0|GHSA-vvfq-8hwr-qm4m|           0.0|                 11|          839192|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-xc9x-jj77-9p9j|           0.0|                 11|          831711|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-r3w4-36x6-7r99|           0.0|                 11|          831689|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-r95h-9x8f-r3f7|           0.0|                 11|          831722|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-pxvg-2qj5-37jq|           0.0|                 11|          831700|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-vcc3-rw6f-jv97|           0.0|                 11|          831733|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-vvfq-8hwr-qm4m|           0.0|                 11|          831678|
+|       rubygems|    nokogiri|  1.14.0.rc1|GHSA-5mwf-688x-mr7x|           0.0|                 11|          831744|
+|       rubygems|    nokogiri|      1.14.1|GHSA-vcc3-rw6f-jv97|           0.0|                 11|          841110|
+|       rubygems|    nokogiri|      1.14.1|GHSA-r3w4-36x6-7r99|           0.0|                 11|          841066|
+|       rubygems|    nokogiri|      1.14.1|GHSA-pxvg-2qj5-37jq|           0.0|                 11|          841077|
+|       rubygems|    nokogiri|      1.14.1|GHSA-r95h-9x8f-r3f7|           0.0|                 11|          841099|
+|       rubygems|    nokogiri|      1.14.1|GHSA-vvfq-8hwr-qm4m|           0.0|                 11|          841055|
+|       rubygems|    nokogiri|      1.14.1|GHSA-xc9x-jj77-9p9j|           0.0|                 11|          841088|
++---------------+------------+------------+-------------------+--------------+-------------------+----------------+
+
+
+----- cell 15 -----
+Malware reports and vulnerability advisories by ecosystem:
++---------------+------------------------+------+------------+--------+--------------+
+|package_manager|             record_type|  rows|advisory_ids|packages|pct_zero_score|
++---------------+------------------------+------+------------+--------+--------------+
+|          cargo|malicious_package_report|     5|           5|       5|         100.0|
+|          cargo|  vulnerability_advisory|  2730|        1012|     145|          23.5|
+|            npm|malicious_package_report| 17223|       12336|   12336|         100.0|
+|            npm|  vulnerability_advisory|357903|        4511|    2721|          13.2|
+|           pypi|malicious_package_report|    42|          29|      29|         100.0|
+|           pypi|  vulnerability_advisory|448924|        6786|    1119|          30.3|
+|       rubygems|malicious_package_report|   884|         806|     806|         100.0|
+|       rubygems|  vulnerability_advisory| 56426|        1155|     427|          29.8|
++---------------+------------------------+------+------------+--------+--------------+
+
+Ecosystem link validation by ecosystem and advisory source:
++---------------+---------------+--------------------+------+------------+
+|package_manager|advisory_source|ecosystem_link_check|  rows|advisory_ids|
++---------------+---------------+--------------------+------+------------+
+|          cargo|           GHSA|     needs_osv_check|  1501|         664|
+|          cargo|          PYSEC|            mismatch|   643|         275|
+|          cargo|            CVE|     needs_osv_check|   580|          67|
+|          cargo|            MAL|     needs_osv_check|     5|           5|
+|          cargo|            OSV|     needs_osv_check|     5|           5|
+|          cargo|            DSA|            mismatch|     1|           1|
+|            npm|            MAL|     needs_osv_check| 17223|       12336|
+|            npm|           GHSA|     needs_osv_check|351551|        4045|
+|            npm|          PYSEC|            mismatch|  4786|         259|
+|            npm|            CVE|     needs_osv_check|  1436|         172|
+|            npm|            OSV|     needs_osv_check|    68|          18|
+|            npm|         UBUNTU|            mismatch|    23|          11|
+|            npm|            USN|            mismatch|     6|           2|
+|            npm|            DSA|            mismatch|    15|           2|
+|            npm|           RSEC|            mismatch|     4|           1|
+|            npm|            DLA|            mismatch|    14|           1|
+|           pypi|           GHSA|     needs_osv_check|276902|        3372|
+|           pypi|          PYSEC|          consistent|164145|        3101|
+|           pypi|            CVE|     needs_osv_check|  7771|         280|
+|           pypi|            MAL|     needs_osv_check|    42|          29|
+|           pypi|            OSV|     needs_osv_check|    55|          28|
+|           pypi|         UBUNTU|            mismatch|    41|           3|
+|           pypi|           HSEC|            mismatch|     5|           1|
+|           pypi|            USN|            mismatch|     5|           1|
+|       rubygems|           GHSA|     needs_osv_check| 54429|         983|
++---------------+---------------+--------------------+------+------------+
+only showing top 25 rows
+Examples of mismatched advisory links across ecosystems:
++---------------+------------+------------+--------------+--------------+------------------------------------------------------------+
+|package_manager|package_name|version_name|       vuln_id|severity_score|                                           description_start|
++---------------+------------+------------+--------------+--------------+------------------------------------------------------------+
+|          cargo|      bleach|       0.1.1|PYSEC-2020-340|           0.0|In Mozilla Bleach before 3.1.4, `bleach.clean` behavior p...|
+|          cargo|      bleach|       0.1.1| PYSEC-2020-28|           0.0|In Mozilla Bleach before 3.12, a mutation XSS in bleach.c...|
+|          cargo|      bleach|       0.1.1| PYSEC-2020-27|           0.0|In Mozilla Bleach before 3.11, a mutation XSS affects use...|
+|          cargo|      bleach|       0.1.1|PYSEC-2021-865|           0.0|In Mozilla Bleach before 3.3.0, a mutation XSS affects us...|
+|          cargo|      bleach|       0.1.2| PYSEC-2020-28|           0.0|In Mozilla Bleach before 3.12, a mutation XSS in bleach.c...|
+|          cargo|      bleach|       0.1.2| PYSEC-2020-27|           0.0|In Mozilla Bleach before 3.11, a mutation XSS affects use...|
+|          cargo|      bleach|       0.1.2|PYSEC-2021-865|           0.0|In Mozilla Bleach before 3.3.0, a mutation XSS affects us...|
+|          cargo|      bleach|       0.1.2|PYSEC-2020-340|           0.0|In Mozilla Bleach before 3.1.4, `bleach.clean` behavior p...|
+|          cargo|      brotli|       1.0.6| PYSEC-2020-29|           0.0|A buffer overflow exists in the Brotli library versions p...|
+|          cargo|      brotli|       1.0.7| PYSEC-2020-29|           0.0|A buffer overflow exists in the Brotli library versions p...|
+|          cargo|       cabot|       0.6.0|PYSEC-2020-226|           0.0|Cross Site Scripting (XSS) vulnerability in Arachnys Cabo...|
+|          cargo|       cabot|       0.6.0|PYSEC-2020-227|           0.0|All versions of package cabot are vulnerable to Cross-sit...|
+|          cargo|      celery|       0.2.0|PYSEC-2021-858|           0.0|This affects the package celery before 5.2.2. It by defau...|
+|          cargo|      celery|       0.3.0|PYSEC-2021-858|           0.0|This affects the package celery before 5.2.2. It by defau...|
+|          cargo|      celery|       0.4.0|PYSEC-2021-858|           0.0|This affects the package celery before 5.2.2. It by defau...|
++---------------+------------+------------+--------------+--------------+------------------------------------------------------------+
+
+
+----- cell 17 -----
+=== 02 Silver summary ===
+Silver table: spark_catalog.silver.associations
+Raw rows 911,279 -> kept 884,137 | duplicates removed 27,142 | quarantined 0
+Checks passed: 12 of 12 | failed: none
+  malicious_package_report   needs_osv_check     18,154
+  vulnerability_advisory     consistent         164,145
+  vulnerability_advisory     mismatch             6,183
+  vulnerability_advisory     needs_osv_check    695,655
+Timings (seconds): {'profile_before_s': 19.2, 'normalize_s': 0.6, 'dedupe_plan_s': 0.0, 'write_silver_s': 24.2, 'validate_s': 11.6}
+
+02_silver_clean.py finished in 58.9 s

@@ -1,0 +1,271 @@
+LOCAL SPARK EXECUTION: 2026-12-06; local PySpark 4.0.1 (4 cores).
+The recorded run used the full project data and tests_local/run_notebook_locally.py.
+
+
+===== 04_secondary_data.py =====
+
+----- cell 3 -----
+found   /mnt/project-files/Phase3_drafts/data/secondary/osv_records.jsonl.gz
+found   /mnt/project-files/Phase3_drafts/data/secondary/osv_manifest.json
+found   /mnt/project-files/Phase3_drafts/data/secondary/registry_packages.csv.gz
+found   /mnt/project-files/Phase3_drafts/data/secondary/registry_versions.csv.gz
+found   /mnt/project-files/Phase3_drafts/data/secondary/registry_manifest.json
+
+----- cell 5 -----
+OSV retrieved: 2026-12-06T04:55:26+00:00 | matched 24018 of 24586 advisory IDs
+  https://storage.googleapis.com/osv-vulnerabilities/npm/all.zip  223,388,258 bytes  sha256 a487cc8fe988e495...
+  https://storage.googleapis.com/osv-vulnerabilities/PyPI/all.zip  38,536,031 bytes  sha256 d51c94c7a23927e5...
+  https://storage.googleapis.com/osv-vulnerabilities/RubyGems/all.zip  5,458,165 bytes  sha256 b1914b9a5c1ddede...
+  https://storage.googleapis.com/osv-vulnerabilities/crates.io/all.zip  4,074,849 bytes  sha256 777091b5c70fabc6...
+Registries retrieved: 2026-12-06T05:11:02+00:00 to 2026-12-06T05:16:03+00:00
+  by ecosystem: {'cargo': {'packages': 145, 'found': 141, 'not_found': 4, 'errors': 0}, 'npm': {'packages': 2721, 'found': 2720, 'not_found': 1, 'errors': 0}, 'pypi': {'packages': 1119, 'found': 1116, 'not_found': 3, 'errors': 0}, 'rubygems': {'packages': 427, 'found': 422, 'not_found': 5, 'errors': 0}}
+
+----- cell 7 -----
+
+Saved spark_catalog.bronze.osv_records_raw: 24,018 rows
+Saved spark_catalog.bronze.registry_packages_raw: 4,412 rows
+Saved spark_catalog.bronze.registry_versions_raw: 634,893 rows
+
+----- cell 9 -----
+
+Saved spark_catalog.silver.osv_advisories: 24,018 rows
+Saved spark_catalog.silver.osv_affected: 30,720 rows
+Latest publication date among our matched advisories (used as the DiB-25 snapshot date): 2025-02-26 20:06:56
+
+----- cell 11 -----
+
+Saved spark_catalog.gold.associations_validated: 884,137 rows
+Row count unchanged by the joins: 884,137
+OSV check by ecosystem:
++---------------+------------------------+-------------------+------+------------+--------+
+|package_manager|             record_type|         osv_status|  rows|advisory_ids|packages|
++---------------+------------------------+-------------------+------+------------+--------+
+|          cargo|malicious_package_report| package_not_listed|     5|           5|       5|
+|          cargo|  vulnerability_advisory|advisory_not_in_osv|   592|          77|      30|
+|          cargo|  vulnerability_advisory|          confirmed|   197|          44|      37|
+|          cargo|  vulnerability_advisory| package_not_listed|  1941|         892|      88|
+|            npm|malicious_package_report|          confirmed| 17204|       12317|   12317|
+|            npm|malicious_package_report| package_not_listed|    19|          19|      19|
+|            npm|  vulnerability_advisory|advisory_not_in_osv|  1584|         215|      61|
+|            npm|  vulnerability_advisory|          confirmed|344810|        3626|    2532|
+|            npm|  vulnerability_advisory| package_not_listed| 11509|         674|     174|
+|           pypi|malicious_package_report|          confirmed|    14|           6|       6|
+|           pypi|malicious_package_report| package_not_listed|    28|          23|      23|
+|           pypi|  vulnerability_advisory|advisory_not_in_osv|  7900|         313|     115|
+|           pypi|  vulnerability_advisory|          confirmed|440586|        6376|    1063|
+|           pypi|  vulnerability_advisory| package_not_listed|   438|         102|      47|
+|       rubygems|malicious_package_report|          confirmed|   876|         803|     803|
+|       rubygems|malicious_package_report| package_not_listed|     8|           3|       3|
+|       rubygems|  vulnerability_advisory|advisory_not_in_osv|  1421|         105|      33|
+|       rubygems|  vulnerability_advisory|          confirmed| 53538|         881|     356|
+|       rubygems|  vulnerability_advisory| package_not_listed|  1467|         170|      61|
++---------------+------------------------+-------------------+------+------------+--------+
+
+Comparison of Silver name-based labels with OSV validation:
++--------------------+-------------------+------+
+|ecosystem_link_check|         osv_status| count|
++--------------------+-------------------+------+
+|          consistent|          confirmed|164145|
+|            mismatch|advisory_not_in_osv|   120|
+|            mismatch| package_not_listed|  6063|
+|     needs_osv_check|advisory_not_in_osv| 11377|
+|     needs_osv_check|          confirmed|693080|
+|     needs_osv_check| package_not_listed|  9352|
++--------------------+-------------------+------+
+
+Version check for confirmed rows (is_the_fixed_version = DiB-25 lists the fixed release as affected):
++---------------+--------------------+------+
+|package_manager|       version_check| count|
++---------------+--------------------+------+
+|          cargo|         ranges_only|   119|
+|          cargo|      version_listed|    76|
+|          cargo|  version_not_listed|     2|
+|            npm|is_the_fixed_version|  3136|
+|            npm|         ranges_only|354188|
+|            npm|      version_listed|   589|
+|            npm|  version_not_listed|  4101|
+|           pypi|is_the_fixed_version|    42|
+|           pypi|         ranges_only|   360|
+|           pypi|      version_listed|432079|
+|           pypi|  version_not_listed|  8119|
+|       rubygems|is_the_fixed_version|     9|
+|       rubygems|         ranges_only|    11|
+|       rubygems|      version_listed| 53575|
+|       rubygems|  version_not_listed|   819|
++---------------+--------------------+------+
+
+----- cell 13 -----
+Saved spark_catalog.gold.advisory_enriched: 26,640 rows
+Recorded zero-score explanations by ecosystem-advisory pair:
++---------------+----------------------------------+-----+
+|package_manager|            zero_score_explanation|count|
++---------------+----------------------------------+-----+
+|          cargo|                no severity in OSV|  235|
+|          cargo|     OSV has only a severity label|   35|
+|          cargo|               not in OSV archives|   16|
+|          cargo|malware report (no CVSS by design)|    5|
+|          cargo|              OSV has a CVSS score|    5|
+|            npm|malware report (no CVSS by design)|12336|
+|            npm|     OSV has only a severity label|  675|
+|            npm|                no severity in OSV|  119|
+|            npm|              OSV has a CVSS score|   62|
+|            npm|               not in OSV archives|   37|
+|           pypi|                no severity in OSV| 2540|
+|           pypi|     OSV has only a severity label|  193|
+|           pypi|               not in OSV archives|   56|
+|           pypi|              OSV has a CVSS score|   49|
+|           pypi|malware report (no CVSS by design)|   29|
+|       rubygems|malware report (no CVSS by design)|  806|
+|       rubygems|     OSV has only a severity label|  268|
+|       rubygems|                no severity in OSV|   55|
+|       rubygems|              OSV has a CVSS score|   20|
+|       rubygems|               not in OSV archives|   15|
++---------------+----------------------------------+-----+
+
+Comparison of recorded scores with available OSV CVSS scores:
++-----+---------+---------+
+|pairs|pct_equal|pearson_r|
++-----+---------+---------+
+| 8498|    99.95|      1.0|
++-----+---------+---------+
+
+----- cell 15 -----
+
+Saved spark_catalog.silver.registry_versions: 634,893 rows
+Saved spark_catalog.silver.registry_packages: 4,412 rows
+Saved spark_catalog.gold.package_profile_enriched: 17,583 rows
+
+----- cell 17 -----
+Saved spark_catalog.gold.fix_release_timing: 12,141 rows
++---------------+---------------------------------------------+-----+
+|package_manager|                                   fix_timing|count|
++---------------+---------------------------------------------+-----+
+|          cargo|                   fix more than 7 days after|    1|
+|          cargo|fix over a year before (advisory added later)|    3|
+|          cargo|             fix up to a year before advisory|   30|
+|          cargo|                      fix within 7 days after|   14|
+|          cargo|                      no fixed version in OSV|    2|
+|            npm|                   fix more than 7 days after|   92|
+|            npm|fix over a year before (advisory added later)|  561|
+|            npm|             fix up to a year before advisory| 1614|
+|            npm|                      fix within 7 days after|  245|
+|            npm|          fixed version not found in registry|  113|
+|            npm|                      no fixed version in OSV| 1194|
+|           pypi|                   fix more than 7 days after| 1051|
+|           pypi|fix over a year before (advisory added later)|  921|
+|           pypi|             fix up to a year before advisory| 3821|
+|           pypi|                      fix within 7 days after|  514|
+|           pypi|          fixed version not found in registry|  384|
+|           pypi|                      no fixed version in OSV|  666|
+|       rubygems|                   fix more than 7 days after|   22|
+|       rubygems|fix over a year before (advisory added later)|  347|
+|       rubygems|             fix up to a year before advisory|  340|
+|       rubygems|                      fix within 7 days after|  109|
+|       rubygems|          fixed version not found in registry|   20|
+|       rubygems|                      no fixed version in OSV|   77|
++---------------+---------------------------------------------+-----+
+
+----- cell 19 -----
+
+Saved spark_catalog.gold.secondary_match_report: 16 rows
++--------+-------------------------------------+---------------+------+-------+--------------+
+|  source|                                 what|package_manager| total|matched|match_rate_pct|
++--------+-------------------------------------+---------------+------+-------+--------------+
+|     OSV|       advisory IDs (ecosystem pairs)|          cargo|  1017|    940|         92.43|
+|     OSV|       advisory IDs (ecosystem pairs)|            npm| 16847|  16632|         98.72|
+|     OSV|       advisory IDs (ecosystem pairs)|           pypi|  6815|   6502|         95.41|
+|     OSV|       advisory IDs (ecosystem pairs)|       rubygems|  1961|   1856|         94.65|
+|     OSV|           association rows confirmed|          cargo|  2735|    197|           7.2|
+|     OSV|           association rows confirmed|            npm|375126| 362014|          96.5|
+|     OSV|           association rows confirmed|           pypi|448966| 440600|         98.14|
+|     OSV|           association rows confirmed|       rubygems| 57310|  54414|         94.95|
+|Registry|affected versions with a release date|          cargo|   707|    693|         98.02|
+|Registry|affected versions with a release date|            npm|195515| 178325|         91.21|
+|Registry|affected versions with a release date|           pypi| 63879|  62483|         97.81|
+|Registry|affected versions with a release date|       rubygems| 19183|  18068|         94.19|
+|Registry|           non-malware packages found|          cargo|   145|    141|         97.24|
+|Registry|           non-malware packages found|            npm|  2721|   2720|         99.96|
+|Registry|           non-malware packages found|           pypi|  1119|   1116|         99.73|
+|Registry|           non-malware packages found|       rubygems|   427|    422|         98.83|
++--------+-------------------------------------+---------------+------+-------+--------------+
+
+Examples of advisories not found in OSV:
++---------------+--------------+---------------+--------------+
+|package_manager|       vuln_id|example_package|severity_score|
++---------------+--------------+---------------+--------------+
+|       rubygems| CVE-2016-0737|          swift|           7.5|
+|            npm| CVE-2016-0737|          swift|           7.5|
+|           pypi| CVE-2016-0737|          swift|           7.5|
+|       rubygems| CVE-2016-0738|          swift|           7.5|
+|            npm| CVE-2016-0738|          swift|           7.5|
+|           pypi| CVE-2016-0738|          swift|           7.5|
+|           pypi| CVE-2016-0740|         pillow|           6.5|
+|            npm| CVE-2016-0757|         glance|           4.3|
+|           pypi| CVE-2016-0775|         pillow|           6.5|
+|           pypi|CVE-2016-10517|          redis|           7.4|
+|       rubygems|CVE-2016-10517|          redis|           7.4|
+|          cargo|CVE-2016-10537|       backbone|           5.4|
+|            npm|CVE-2016-10537|       backbone|           5.4|
+|           pypi|CVE-2016-10745|         jinja2|           8.6|
+|            npm| CVE-2016-1516|         opencv|           8.8|
++---------------+--------------+---------------+--------------+
+
+Examples of mismatched links: the advisory exists in OSV but lists other packages:
++---------------+------------+------------+-------------------+------------------------------------------------------------+
+|package_manager|package_name|version_name|            vuln_id|                                                   osv_lists|
++---------------+------------+------------+-------------------+------------------------------------------------------------+
+|          cargo| asciidoctor|       0.1.0|GHSA-qc9p-mjxm-j2wj|                                        RubyGems:asciidoctor|
+|          cargo|      bleach|       0.1.2|GHSA-vv2x-vrpj-qqpq|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|      PYSEC-2020-27|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|GHSA-vqhp-cxgc-6wmm|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|     PYSEC-2020-340|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|GHSA-m6xf-fq7q-8743|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|GHSA-vv2x-vrpj-qqpq|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|GHSA-q65m-pv3f-wr5r|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|GHSA-m6xf-fq7q-8743|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|GHSA-q65m-pv3f-wr5r|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|      PYSEC-2020-27|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|GHSA-vqhp-cxgc-6wmm|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|      PYSEC-2020-28|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|      PYSEC-2020-28|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|     PYSEC-2021-865|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.1|     PYSEC-2021-865|                                                 PyPI:bleach|
+|          cargo|      bleach|       0.1.2|     PYSEC-2020-340|                                                 PyPI:bleach|
+|          cargo|   bootstrap|       1.0.0|GHSA-3mgp-fx93-9xv5|NuGet:bootstrap, npm:bootstrap-sass, RubyGems:bootstrap-s...|
+|          cargo|   bootstrap|       1.0.0|GHSA-ph58-4vrj-w6hr|NuGet:bootstrap, npm:bootstrap-sass, RubyGems:bootstrap-s...|
+|          cargo|      brotli|       3.1.3|GHSA-5v8v-66v8-mwm7|NuGet:Microsoft.NETCore.App.Runtime.AOT.osx-x64.Cross.ios...|
++---------------+------------+------------+-------------------+------------------------------------------------------------+
+
+Saved spark_catalog.gold.ecosystem_summary_validated: 4 rows
++---------------+------------+--------+--------+------------+------------------------+---------------------+-------------------------+
+|package_manager|associations|packages|versions|advisory_ids|pct_high_critical_by_row|pct_zero_score_by_row|                    scope|
++---------------+------------+--------+--------+------------+------------------------+---------------------+-------------------------+
+|          cargo|         197|      37|     169|          44|                    19.8|                37.56|validated_vulnerabilities|
+|            npm|      341676|    2515|  175181|        3607|                   45.95|                12.79|validated_vulnerabilities|
+|           pypi|      440544|    1063|   63275|        6376|                   32.22|                30.59|validated_vulnerabilities|
+|       rubygems|       53529|     356|   17554|         881|                   36.37|                30.45|validated_vulnerabilities|
++---------------+------------+--------+--------+------------+------------------------+---------------------+-------------------------+
+
+----- cell 21 -----
+=== 04 Secondary data summary ===
+Snapshot date (latest OSV publication among our advisories): 2025-02-26 20:06:56
+  OSV       advisory IDs (ecosystem pairs)           cargo          940 /    1,017 = 92.43%
+  OSV       advisory IDs (ecosystem pairs)           npm         16,632 /   16,847 = 98.72%
+  OSV       advisory IDs (ecosystem pairs)           pypi         6,502 /    6,815 = 95.41%
+  OSV       advisory IDs (ecosystem pairs)           rubygems     1,856 /    1,961 = 94.65%
+  OSV       association rows confirmed               cargo          197 /    2,735 = 7.2%
+  OSV       association rows confirmed               npm        362,014 /  375,126 = 96.5%
+  OSV       association rows confirmed               pypi       440,600 /  448,966 = 98.14%
+  OSV       association rows confirmed               rubygems    54,414 /   57,310 = 94.95%
+  Registry  affected versions with a release date    cargo          693 /      707 = 98.02%
+  Registry  affected versions with a release date    npm        178,325 /  195,515 = 91.21%
+  Registry  affected versions with a release date    pypi        62,483 /   63,879 = 97.81%
+  Registry  affected versions with a release date    rubygems    18,068 /   19,183 = 94.19%
+  Registry  non-malware packages found               cargo          141 /      145 = 97.24%
+  Registry  non-malware packages found               npm          2,720 /    2,721 = 99.96%
+  Registry  non-malware packages found               pypi         1,116 /    1,119 = 99.73%
+  Registry  non-malware packages found               rubygems       422 /      427 = 98.83%
+Association rows by OSV status: {'advisory_not_in_osv': 11497, 'package_not_listed': 15415, 'confirmed': 857225}
+Timings (seconds): {'bronze_s': 8.0, 'osv_silver_s': 4.7, 'validate_s': 7.1, 'registry_s': 4.0, 'fix_timing_s': 2.4}
+
+04_secondary_data.py finished in 36.6 s
