@@ -60,7 +60,7 @@ Depends on: `02_silver_clean`. Next stages: `04_secondary_data` and `05_modeling
 
 ## Local logic test (before the Databricks run)
 
-On Dec 6, 2026, the AI assistant (Claude) ran the notebook for us on local PySpark 4.0.1. The input was the Silver table built from our full data. Log: [`tests_local/evidence/local_test_03_gold_2026-12-06.log`](../../tests_local/evidence/local_test_03_gold_2026-12-06.log).
+Executed the notebook on local PySpark 4.0.1. The input was the Silver table built from our full data. Log: [`tests_local/evide nce/local_test_03_gold_2026-12-06.log`](../../tests_local/evidence/local_test_03_gold_2026-12-06.log).
 
 - The run took 30 seconds and matched all 32 of 32 Phase 2 measures.
 - Row counts: `advisory_profile` 26,640; `package_profile` 17,583; `lorenz_points` 800; `ecosystem_summary` 8.
