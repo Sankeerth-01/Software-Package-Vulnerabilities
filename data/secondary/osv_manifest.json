@@ -1,0 +1,52 @@
+{
+  "retrieved_at_utc": "2026-12-06T04:55:26+00:00",
+  "source": "OSV.dev bulk export (https://google.github.io/osv.dev/data)",
+  "archives": [
+    {
+      "ecosystem": "npm",
+      "url": "https://storage.googleapis.com/osv-vulnerabilities/npm/all.zip",
+      "bytes": 223388258,
+      "sha256": "a487cc8fe988e4956b88036266373b98a300d3ea4fd113e4108f8590c3c304c1",
+      "records_in_archive": 233668,
+      "matching_our_ids": 15963
+    },
+    {
+      "ecosystem": "PyPI",
+      "url": "https://storage.googleapis.com/osv-vulnerabilities/PyPI/all.zip",
+      "bytes": 38536031,
+      "sha256": "d51c94c7a23927e528abcfb9a375d2d94e05be4d0361fbebc5333805744aab49",
+      "records_in_archive": 27214,
+      "matching_our_ids": 6401
+    },
+    {
+      "ecosystem": "RubyGems",
+      "url": "https://storage.googleapis.com/osv-vulnerabilities/RubyGems/all.zip",
+      "bytes": 5458165,
+      "sha256": "b1914b9a5c1ddede66094e1c6fd3f73be3bd2ab27029ebbc2bc707984481dda8",
+      "records_in_archive": 5600,
+      "matching_our_ids": 1692
+    },
+    {
+      "ecosystem": "crates.io",
+      "url": "https://storage.googleapis.com/osv-vulnerabilities/crates.io/all.zip",
+      "bytes": 4074849,
+      "sha256": "777091b5c70fabc61917aa041804f53ce67d4fd0a568c818f45ae6df40127e2c",
+      "records_in_archive": 3276,
+      "matching_our_ids": 56
+    }
+  ],
+  "our_advisory_ids": 24586,
+  "matched_advisory_ids": 24018,
+  "unmatched_advisory_ids": 568,
+  "unmatched_by_prefix": {
+    "CVE": 483,
+    "DLA": 1,
+    "DSA": 3,
+    "GHSA": 12,
+    "HSEC": 1,
+    "OSV": 48,
+    "RSEC": 1,
+    "UBUNTU": 16,
+    "USN": 3
+  }
+}

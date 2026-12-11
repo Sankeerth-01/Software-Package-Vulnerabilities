@@ -1,0 +1,51 @@
+{
+  "started_at_utc": "2026-12-06T05:11:02+00:00",
+  "finished_at_utc": "2026-12-06T05:16:03+00:00",
+  "user_agent": "eas587-course-project-phase3 (package release history research)",
+  "packages_requested": 4412,
+  "versions_rows": 634893,
+  "by_ecosystem": {
+    "cargo": {
+      "packages": 145,
+      "found": 141,
+      "not_found": 4,
+      "errors": 0
+    },
+    "npm": {
+      "packages": 2721,
+      "found": 2720,
+      "not_found": 1,
+      "errors": 0
+    },
+    "pypi": {
+      "packages": 1119,
+      "found": 1116,
+      "not_found": 3,
+      "errors": 0
+    },
+    "rubygems": {
+      "packages": 427,
+      "found": 422,
+      "not_found": 5,
+      "errors": 0
+    }
+  },
+  "endpoints": {
+    "npm": [
+      "https://registry.npmjs.org/<name>",
+      "https://registry.npmjs.org/-/v1/search"
+    ],
+    "pypi": [
+      "https://pypi.org/pypi/<name>/json"
+    ],
+    "cargo": [
+      "https://crates.io/api/v1/crates/<name>",
+      "https://crates.io/api/v1/crates/<name>/reverse_dependencies"
+    ],
+    "rubygems": [
+      "https://rubygems.org/api/v1/versions/<name>.json",
+      "https://rubygems.org/api/v1/gems/<name>.json",
+      "https://rubygems.org/api/v1/gems/<name>/reverse_dependencies.json"
+    ]
+  }
+}
