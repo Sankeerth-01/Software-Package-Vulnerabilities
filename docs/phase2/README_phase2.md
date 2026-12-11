@@ -1,4 +1,3 @@
-> This is our Phase 2 README, moved here in Phase 3. Run its commands from the repository root.
 
 # Software package vulnerabilities
 
