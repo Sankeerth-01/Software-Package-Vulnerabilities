@@ -27,10 +27,4 @@ Each row names the tables, files and slides that hold the evidence. All stages r
 | 15 | Additional release data | Release history for 4,399 packages (634,893 versions), including the 180 days before the snapshot and around each advisory | `silver.registry_versions`, `data/secondary/registry_manifest.json` | 91–98% of affected versions have a release date | Done (Databricks) |
 | 16 | Apache Spark | All processing is in Spark on Databricks serverless: multiline CSV read, window functions, partitioned Delta tables, broadcast joins, Spark ML pipelines | Every notebook; timings printed in each summary | Local times on 4 cores: 01 27 s, 02 65 s, 03 30 s, 04 34 s, 05 234 s | Done (Databricks); the clustering comparison uses scikit-learn on Serverless (stage 05 README) |
 | 17 | Stronger findings | Every claim has a number, a table and a check; the story notebook checks quoted numbers against tables | `gold.story_checks`, 08 README | 6/6 story checks pass | Done (Databricks) |
-## What still needs the team
 
-- [x] Run stages 01 to 08 in our Databricks workspace and add the Databricks results to the READMEs.
-- [x] Run `06_ai_query` against a real endpoint (prompt comparison done; full labelling is a next step).
-- [x] Build the dashboard (export in stage 08).
-- [ ] Each member confirms their own entries in [team_contributions.md](team_contributions.md).
-- [ ] Give the instructor and TA access to the repo and the workspace.
