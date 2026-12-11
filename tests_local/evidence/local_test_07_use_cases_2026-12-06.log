@@ -1,0 +1,523 @@
+LOCAL SPARK EXECUTION: 2026-12-06; local PySpark 4.0.1 (4 cores).
+The recorded run used the full project data and tests_local/run_notebook_locally.py.
+
+===== 07_uc1_real_burden_and_triage.py =====
+
+
+----- cell 4 -----
+
+Saved spark_catalog.gold.uc1_record_composition: 19 rows
++---------------+--------------------------------+------+--------+------------+---------------------+
+|package_manager|                       row_label|  rows|packages|advisory_ids|pct_of_ecosystem_rows|
++---------------+--------------------------------+------+--------+------------+---------------------+
+|          cargo|                      wrong link|  1941|      88|         892|                70.97|
+|          cargo|                   not checkable|   592|      30|          77|                21.65|
+|          cargo|         confirmed vulnerability|   197|      37|          44|                  7.2|
+|          cargo|                  malware report|     5|       5|           5|                 0.18|
+|            npm|         confirmed vulnerability|341676|    2515|        3607|                91.08|
+|            npm|                  malware report| 17223|   12336|       12336|                 4.59|
+|            npm|                      wrong link| 11509|     174|         674|                 3.07|
+|            npm|fixed version listed as affected|  3134|    1458|        2350|                 0.84|
+|            npm|                   not checkable|  1584|      61|         215|                 0.42|
+|           pypi|         confirmed vulnerability|440544|    1063|        6376|                98.12|
+|           pypi|                   not checkable|  7900|     115|         313|                 1.76|
+|           pypi|                      wrong link|   438|      47|         102|                  0.1|
+|           pypi|fixed version listed as affected|    42|      27|          33|                 0.01|
+|           pypi|                  malware report|    42|      29|          29|                 0.01|
+|       rubygems|         confirmed vulnerability| 53529|     356|         881|                 93.4|
+|       rubygems|                      wrong link|  1467|      61|         170|                 2.56|
+|       rubygems|                   not checkable|  1421|      33|         105|                 2.48|
+|       rubygems|                  malware report|   884|     806|         806|                 1.54|
+|       rubygems|fixed version listed as affected|     9|       8|           8|                 0.02|
++---------------+--------------------------------+------+--------+------------+---------------------+
+
+----- cell 6 -----
+
+Saved spark_catalog.gold.uc1_burden_before_after: 8 rows
++---------------+--------+-----------------+------+-------------+--------------+-----+----------------------+------------------------------+
+|package_manager|packages|affected_versions|  rows|top1pct_share|top10pct_share| gini|pct_rows_high_critical|                          view|
++---------------+--------+-----------------+------+-------------+--------------+-----+----------------------+------------------------------+
+|          cargo|     150|              707|  2735|        12.02|         47.38|  0.6|                 44.35|    all records (Phase 2 view)|
+|          cargo|      37|              169|   197|        33.73|         66.86|0.679|                  19.8|confirmed vulnerabilities only|
+|            npm|   15052|           195515|375126|        52.41|         91.36| 0.89|                 44.24|    all records (Phase 2 view)|
+|            npm|    2515|           175181|341676|        28.24|         69.01|  0.8|                 45.95|confirmed vulnerabilities only|
+|           pypi|    1148|            63879|448966|        15.87|         51.82|0.669|                 32.62|    all records (Phase 2 view)|
+|           pypi|    1063|            63275|440544|        15.11|         50.51| 0.65|                 32.22|confirmed vulnerabilities only|
+|       rubygems|    1233|            19183| 57310|        21.26|         74.27|0.824|                 36.48|    all records (Phase 2 view)|
+|       rubygems|     356|            17554| 53529|         9.96|         41.96|0.604|                 36.37|confirmed vulnerabilities only|
++---------------+--------+-----------------+------+-------------+--------------+-----+----------------------+------------------------------+
+
+Validated burden share by ecosystem (area 11):
++---------------+-----------------+------------------+----------------------------+-----------------------------+
+|package_manager|affected_versions|high_critical_rows|pct_of_all_affected_versions|pct_of_all_high_critical_rows|
++---------------+-----------------+------------------+----------------------------+-----------------------------+
+|            npm|           175181|            157013|                       68.38|                         49.3|
+|           pypi|            63275|            141959|                        24.7|                        44.57|
+|       rubygems|            17554|             19471|                        6.85|                         6.11|
+|          cargo|              169|                39|                        0.07|                         0.01|
++---------------+-----------------+------------------+----------------------------+-----------------------------+
+
+----- cell 8 -----
+
+Saved spark_catalog.gold.uc1_top_packages_validated: 20 rows
++---------------+------------------+------------------+----------+---------+------------------------------------------------------------+----+
+|package_manager|      package_name|confirmed_versions|advisories|max_score|                                          example_advisories|rank|
++---------------+------------------+------------------+----------+---------+------------------------------------------------------------+----+
+|          cargo|aliyundrive-webdav|                57|         1|      0.0|                                         GHSA-73v2-rxqp-7q4f|   1|
+|          cargo|         aws-sigv4|                22|         1|      5.5|                                         GHSA-mjv9-vp6w-3rc9|   2|
+|          cargo|          wasmtime|                21|         6|      6.3|GHSA-4873-36h9-wv49, GHSA-75hq-h6g9-h4q5, GHSA-88xq-w8cq-...|   3|
+|          cargo| cranelift-codegen|                13|         1|      7.2|                                         GHSA-hpqh-2wqx-7qp5|   4|
+|          cargo|      biscuit-auth|                 6|         1|      9.8|                                         GHSA-75rw-34q6-72cr|   5|
+|            npm|            rsshub|              4909|         6|      8.8|GHSA-2wqw-hr4f-xrhh, GHSA-32gr-4cq6-5w5q, GHSA-3p3p-cgj7-...|   1|
+|            npm|          firebase|              3557|         1|      5.3|                                         GHSA-3wf4-68gx-mph8|   2|
+|            npm|            gatsby|              2862|         1|      4.3|                                         GHSA-c6f8-8r25-c4gc|   3|
+|            npm|  @budibase/server|              2639|         1|      9.8|                                         GHSA-4g2x-vq5p-5vj6|   4|
+|            npm|              next|              2628|        20|      7.5|GHSA-25mp-g6fv-mqxx, GHSA-3f5c-4qxj-vmpf, GHSA-5vj8-3v2h-...|   5|
+|           pypi|                cg|              1420|         1|      6.1|                                         GHSA-w228-rfpx-fhm4|   1|
+|           pypi|          sickrage|              1238|         5|      9.8|GHSA-jrcv-3c5h-rh3q, GHSA-rmp7-f2vp-3rq4, GHSA-x823-j7c4-...|   2|
+|           pypi|     homeassistant|              1187|         6|      7.5|GHSA-jqpc-rc7g-vf83, GHSA-m3pm-rpgg-5wj6, GHSA-mh78-8f49-...|   3|
+|           pypi|           litellm|               925|         8|      9.8|GHSA-3xr8-qfvj-9p9j, GHSA-46cm-pfwv-cgf8, GHSA-7ggm-4rjg-...|   4|
+|           pypi|strawberry-graphql|               900|         3|      8.0|    GHSA-5xh2-23cc-5jc6, GHSA-79gp-q4wv-33fr, PYSEC-2024-171|   5|
+|       rubygems|        actionpack|               482|        69|      7.5|GHSA-23v3-qfrj-wmgh, GHSA-24fg-p96v-hxh8, GHSA-29gr-w57f-...|   1|
+|       rubygems|      activerecord|               430|        24|      9.8|GHSA-3crr-9vmg-864v, GHSA-3hhc-qp5v-9p2j, GHSA-579w-22j4-...|   2|
+|       rubygems|     activesupport|               429|        15|      9.8|GHSA-2p68-f74v-9wc6, GHSA-35c4-f3rq-f9g3, GHSA-8qrh-h9m2-...|   3|
+|       rubygems|               avo|               408|         4|      8.3|GHSA-5cr9-5jx3-2g39, GHSA-86h2-2g4g-29qx, GHSA-g8vp-2v5p-...|   4|
+|       rubygems|      actionmailer|               396|         2|      0.0|                    GHSA-h47h-mwp9-c6q6, GHSA-rg5m-3fqp-6px8|   5|
++---------------+------------------+------------------+----------+---------+------------------------------------------------------------+----+
+
+Records excluded as noise, with reasons (one example per ecosystem and reason):
++---------------+--------------------------------+------------------+-------------+-------------------+--------------+------------------------------------------------------------+
+|package_manager|                          reason|      package_name| version_name|            vuln_id|severity_score|                                           description_start|
++---------------+--------------------------------+------------------+-------------+-------------------+--------------+------------------------------------------------------------+
+|          cargo|             advisory_not_in_osv|              wabt|        0.2.1|     CVE-2022-43281|           7.8|wasm-interp v1.0.29 was discovered to contain a heap over...|
+|          cargo|                  malware report|           syscord|        0.1.0|      MAL-2024-6073|           0.0| --- _-= Per source details. Do not edit below this line....|
+|          cargo|              package_not_listed|             paste|        1.0.1|      PYSEC-2012-15|           0.0|Paste Script 1.7.5 and earlier does not properly set grou...|
+|            npm|             advisory_not_in_osv|         requirejs|        2.1.7|     CVE-2024-38998|           0.0|Rejected reason: DO NOT USE THIS CANDIDATE NUMBER. Consul...|
+|            npm|fixed version listed as affected|     @angular/core|11.1.0-next.3|GHSA-c75v-2vq8-878f|           5.4|A vulnerability was found in Angular up to 11.0.4/11.1.0-...|
+|            npm|                  malware report|          fsevents|        1.2.7|       MAL-2023-462|           0.0| --- _-= Per source details. Do not edit below this line....|
+|            npm|              package_not_listed|          sigstore|        3.0.0|GHSA-hhfg-fwrw-87w7|           0.0|### Summary Versions of sigstore-python newer than 2.0.0 ...|
+|           pypi|             advisory_not_in_osv|        setuptools|        8.0.2|     CVE-2022-40897|           5.9|Python Packaging Authority (PyPA) setuptools before 65.5....|
+|           pypi|fixed version listed as affected|azure-storage-blob|      12.13.0|GHSA-64x4-9hc6-r2h6|           4.7|### Summary The Azure Storage Encryption library in Java ...|
+|           pypi|                  malware report|importlib-metadata|        1.0.0|      MAL-2024-2506|           0.0| --- _-= Per source details. Do not edit below this line....|
+|           pypi|              package_not_listed|          jmespath|        0.9.0|GHSA-5c5f-7vfq-3732|           9.8|jmespath.rb (aka JMESPath for Ruby) before 1.6.1 uses JSO...|
+|       rubygems|             advisory_not_in_osv|              i18n|        1.0.1|GHSA-hfvc-g252-rp4g|           7.5|This affects the package i18n before version 2.1.15. Vuln...|
+|       rubygems|fixed version listed as affected|           webrick|        1.5.1|GHSA-gwfg-cqmg-cf8f|           7.5|An issue was discovered in Ruby through 2.5.8, 2.6.x thro...|
+|       rubygems|                  malware report|       shopify-oor|      1.900.0|      MAL-2024-7023|           0.0| --- _-= Per source details. Do not edit below this line....|
+|       rubygems|              package_not_listed|           unicorn|        1.0.2|     PYSEC-2021-868|           0.0|An issue was discovered in split_region in uc.c in Unicor...|
++---------------+--------------------------------+------------------+-------------+-------------------+--------------+------------------------------------------------------------+
+
+----- cell 10 -----
+Saved spark_catalog.gold.uc1_zero_score_reasons: 20 rows
++---------------+------------------------+----------------------------------+----------+----------------------------+
+|package_manager|             record_type|            zero_score_explanation|advisories|pct_of_ecosystem_zero_scores|
++---------------+------------------------+----------------------------------+----------+----------------------------+
+|          cargo|  vulnerability_advisory|                no severity in OSV|       235|                       79.39|
+|          cargo|  vulnerability_advisory|     OSV has only a severity label|        35|                       11.82|
+|          cargo|  vulnerability_advisory|               not in OSV archives|        16|                        5.41|
+|          cargo|malicious_package_report|malware report (no CVSS by design)|         5|                        1.69|
+|          cargo|  vulnerability_advisory|              OSV has a CVSS score|         5|                        1.69|
+|            npm|malicious_package_report|malware report (no CVSS by design)|     12336|                       93.25|
+|            npm|  vulnerability_advisory|     OSV has only a severity label|       675|                         5.1|
+|            npm|  vulnerability_advisory|                no severity in OSV|       119|                         0.9|
+|            npm|  vulnerability_advisory|              OSV has a CVSS score|        62|                        0.47|
+|            npm|  vulnerability_advisory|               not in OSV archives|        37|                        0.28|
+|           pypi|  vulnerability_advisory|                no severity in OSV|      2540|                       88.59|
+|           pypi|  vulnerability_advisory|     OSV has only a severity label|       193|                        6.73|
+|           pypi|  vulnerability_advisory|               not in OSV archives|        56|                        1.95|
+|           pypi|  vulnerability_advisory|              OSV has a CVSS score|        49|                        1.71|
+|           pypi|malicious_package_report|malware report (no CVSS by design)|        29|                        1.01|
+|       rubygems|malicious_package_report|malware report (no CVSS by design)|       806|                       69.24|
+|       rubygems|  vulnerability_advisory|     OSV has only a severity label|       268|                       23.02|
+|       rubygems|  vulnerability_advisory|                no severity in OSV|        55|                        4.73|
+|       rubygems|  vulnerability_advisory|              OSV has a CVSS score|        20|                        1.72|
+|       rubygems|  vulnerability_advisory|               not in OSV archives|        15|                        1.29|
++---------------+------------------------+----------------------------------+----------+----------------------------+
+
+----- cell 12 -----
+Saved spark_catalog.gold.uc1_triage_list: 3,714 rows
++---------------+-------------------+---------------+----------------------+--------------+------------------+--------------------------+--------------+-------------------+-----------------------------+-------------+--------------+----------------------------------------+-------------+
+|package_manager|            vuln_id|advisory_source|       example_package|reach_versions|p_high_or_critical|predicted_high_or_critical|osv_cvss_score|ghsa_severity_label|       zero_score_explanation|osv_says_high|priority_score|                             ai_category|attack_vector|
++---------------+-------------------+---------------+----------------------+--------------+------------------+--------------------------+--------------+-------------------+-----------------------------+-------------+--------------+----------------------------------------+-------------+
+|            npm|GHSA-9w87-4j72-gcv7|           GHSA|graphql-code-generator|          1424|            0.6442|                      true|          NULL|               HIGH|OSV has only a severity label|         true|        4.6781|    Authentication or authorization flaw|      network|
+|            npm|GHSA-c59h-r6p8-q9wc|           GHSA|                  next|          2032|            0.5908|                      true|          NULL|                LOW|OSV has only a severity label|        false|        4.5003|     Denial of service (including ReDoS)|      network|
+|            npm|GHSA-m9c9-mc2h-9wjw|           GHSA|     @lodestar/reqresp|          1466|            0.5985|                      true|          NULL|                LOW|OSV has only a severity label|        false|        4.3636|                                   Other|      network|
+|           pypi|GHSA-h59x-p739-982c|           GHSA|             langchain|           415|            0.6965|                      true|          NULL|                LOW|OSV has only a severity label|        false|        4.2004|Injection (SQL, command, code, template)|      network|
+|            npm|GHSA-vm32-9rqf-rh3r|           GHSA|                  pnpm|          1074|            0.5982|                      true|           5.8|           MODERATE|         OSV has a CVSS score|        false|        4.1755|Injection (SQL, command, code, template)|      network|
+|           pypi|      PYSEC-2024-43|          PYSEC|             langchain|           376|               0.7|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        4.1526|Injection (SQL, command, code, template)|      network|
+|            npm|GHSA-pv6r-vchh-cxg9|           GHSA|            apostrophe|           831|            0.6081|                      true|          NULL|                LOW|OSV has only a severity label|        false|        4.0888|     Denial of service (including ReDoS)|      network|
+|           pypi|     PYSEC-2020-112|          PYSEC|              tendenci|           671|             0.626|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        4.0754|                  Unsafe deserialization|      network|
+|           pypi|     PYSEC-2020-242|          PYSEC|                netius|           725|            0.6162|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        4.0592|                                   Other|      network|
+|           pypi|      PYSEC-2023-92|          PYSEC|             langchain|           250|            0.7345|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        4.0584|Injection (SQL, command, code, template)|      network|
+|           pypi|     PYSEC-2023-109|          PYSEC|             langchain|           250|            0.7227|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.9932|Injection (SQL, command, code, template)|      network|
+|           pypi|      PYSEC-2023-98|          PYSEC|             langchain|           250|            0.7205|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.9811|Injection (SQL, command, code, template)|      network|
+|           pypi|      PYSEC-2023-91|          PYSEC|             langchain|           226|            0.7292|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.9559|Injection (SQL, command, code, template)|      network|
+|            npm|GHSA-h97g-4mx7-5p2p|           GHSA|            apostrophe|           820|            0.5768|                      true|          NULL|           MODERATE|OSV has only a severity label|        false|        3.8706|                                   Other|      network|
+|            npm|GHSA-w42g-7vfc-xf37|           GHSA|         apollo-server|          1947|            0.5085|                      true|          NULL|           MODERATE|OSV has only a severity label|        false|        3.8517|                                   Other|      network|
+|           pypi|   PYSEC-2022-43012|          PYSEC|            setuptools|           514|            0.6167|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.8508|     Denial of service (including ReDoS)|      network|
+|            npm|GHSA-53rv-hcvm-rpp9|           GHSA|     @lodestar/reqresp|          1466|            0.5243|                      true|          NULL|                LOW|OSV has only a severity label|        false|        3.8227|                                   Other|      network|
+|           pypi|      PYSEC-2020-47|          PYSEC|             indy-node|           412|            0.6322|                      true|          NULL|               NULL|           no severity in OSV|         NULL|         3.808|                                   Other|      network|
+|            npm|GHSA-96g7-g7g9-jxw8|           GHSA|             happy-dom|           586|            0.5813|                      true|           9.3|           CRITICAL|         OSV has a CVSS score|         true|        3.7058|                                   Other|      network|
+|           pypi|     PYSEC-2021-130|          PYSEC|            jupyterlab|           294|            0.6501|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.6971|Injection (SQL, command, code, template)|      network|
+|           pypi|      PYSEC-2024-12|          PYSEC|           llama-index|           309|            0.6405|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.6743|Injection (SQL, command, code, template)|      network|
+|           pypi|     PYSEC-2022-265|          PYSEC|             indy-node|           415|            0.6087|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.6709|Injection (SQL, command, code, template)|      network|
+|           pypi|     PYSEC-2023-205|          PYSEC|             langchain|           318|            0.6339|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.6546|          Request forgery (CSRF or SSRF)|      network|
+|           pypi|      PYSEC-2023-18|          PYSEC|             langchain|           133|            0.7428|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.6381|Injection (SQL, command, code, template)|      network|
+|           pypi|     PYSEC-2020-177|          PYSEC|                  salt|           155|            0.7179|                      true|          NULL|               NULL|           no severity in OSV|         NULL|        3.6253|Injection (SQL, command, code, template)|      network|
++---------------+-------------------+---------------+----------------------+--------------+------------------+--------------------------+--------------+-------------------+-----------------------------+-------------+--------------+----------------------------------------+-------------+
+
+Model comparison with OSV for unscored advisories (OSV labels excluded from model training):
++----------------------------+-------------------------+------------+-------------------------------+
+|advisories_with_osv_severity|pct_model_agrees_with_osv|pct_osv_high|precision_of_predicted_high_pct|
++----------------------------+-------------------------+------------+-------------------------------+
+|                        1173|                    49.96|       45.95|                          47.51|
++----------------------------+-------------------------+------------+-------------------------------+
+
+Ranking check: ROC-AUC 0.712 | OSV High/Critical in the model's top 100: 91% vs 46% overall
+
+----- cell 14 -----
+Saved spark_catalog.gold.uc1_high_critical_by_type: 40 rows
++---------------+----------------------------------------+------------------------+-----+------------------------------------------------+
+|package_manager|                                category|high_critical_advisories|  pct|                                 category_source|
++---------------+----------------------------------------+------------------------+-----+------------------------------------------------+
+|          cargo|                                   Other|                       7|46.67|Local DRY RUN using keyword-based classification|
+|          cargo|                       Malicious package|                       4|26.67|Local DRY RUN using keyword-based classification|
+|          cargo|     Denial of service (including ReDoS)|                       2|13.33|Local DRY RUN using keyword-based classification|
+|          cargo|    Authentication or authorization flaw|                       1| 6.67|Local DRY RUN using keyword-based classification|
+|          cargo|Injection (SQL, command, code, template)|                       1| 6.67|Local DRY RUN using keyword-based classification|
+|            npm|                       Malicious package|                     592|31.11|Local DRY RUN using keyword-based classification|
+|            npm|Injection (SQL, command, code, template)|                     339|17.81|Local DRY RUN using keyword-based classification|
+|            npm|                                   Other|                     272|14.29|Local DRY RUN using keyword-based classification|
+|            npm|                     Prototype pollution|                     248|13.03|Local DRY RUN using keyword-based classification|
+|            npm|     Denial of service (including ReDoS)|                     172| 9.04|Local DRY RUN using keyword-based classification|
+|            npm|    Authentication or authorization flaw|                      95| 4.99|Local DRY RUN using keyword-based classification|
+|            npm|           Path traversal or file access|                      87| 4.57|Local DRY RUN using keyword-based classification|
+|            npm|              Cross-site scripting (XSS)|                      34| 1.79|Local DRY RUN using keyword-based classification|
+|            npm|          Request forgery (CSRF or SSRF)|                      31| 1.63|Local DRY RUN using keyword-based classification|
+|            npm|                    Information exposure|                      13| 0.68|Local DRY RUN using keyword-based classification|
+|            npm|                           Memory safety|                      13| 0.68|Local DRY RUN using keyword-based classification|
+|            npm|                  Unsafe deserialization|                       7| 0.37|Local DRY RUN using keyword-based classification|
+|           pypi|                                   Other|                     483|25.88|Local DRY RUN using keyword-based classification|
+|           pypi|Injection (SQL, command, code, template)|                     337|18.06|Local DRY RUN using keyword-based classification|
+|           pypi|                       Malicious package|                     224| 12.0|Local DRY RUN using keyword-based classification|
+|           pypi|    Authentication or authorization flaw|                     198|10.61|Local DRY RUN using keyword-based classification|
+|           pypi|     Denial of service (including ReDoS)|                     196| 10.5|Local DRY RUN using keyword-based classification|
+|           pypi|                           Memory safety|                     130| 6.97|Local DRY RUN using keyword-based classification|
+|           pypi|           Path traversal or file access|                     104| 5.57|Local DRY RUN using keyword-based classification|
+|           pypi|          Request forgery (CSRF or SSRF)|                      58| 3.11|Local DRY RUN using keyword-based classification|
++---------------+----------------------------------------+------------------------+-----+------------------------------------------------+
+only showing top 25 rows
+----- cell 16 -----
+=== 07 Use case 1 summary ===
+  cargo     wrong link                  1,941 rows (70.97%)  88 packages
+  cargo     not checkable                 592 rows (21.65%)  30 packages
+  cargo     confirmed vulnerability       197 rows (7.2%)  37 packages
+  cargo     malware report                  5 rows (0.18%)  5 packages
+  npm       confirmed vulnerability   341,676 rows (91.08%)  2,515 packages
+  npm       malware report             17,223 rows (4.59%)  12,336 packages
+  npm       wrong link                 11,509 rows (3.07%)  174 packages
+  npm       fixed version listed as affected    3,134 rows (0.84%)  1,458 packages
+  npm       not checkable               1,584 rows (0.42%)  61 packages
+  pypi      confirmed vulnerability   440,544 rows (98.12%)  1,063 packages
+  pypi      not checkable               7,900 rows (1.76%)  115 packages
+  pypi      wrong link                    438 rows (0.1%)  47 packages
+  pypi      fixed version listed as affected       42 rows (0.01%)  27 packages
+  pypi      malware report                 42 rows (0.01%)  29 packages
+  rubygems  confirmed vulnerability    53,529 rows (93.4%)  356 packages
+  rubygems  wrong link                  1,467 rows (2.56%)  61 packages
+  rubygems  not checkable               1,421 rows (2.48%)  33 packages
+  rubygems  malware report                884 rows (1.54%)  806 packages
+  rubygems  fixed version listed as affected        9 rows (0.02%)  8 packages
+Burden comparison before and after validation:
+  cargo     all records (Phase 2 view)      packages    150  versions      707  top1% 12.02%  gini 0.6  high/critical rows 44.35%
+  cargo     confirmed vulnerabilities only  packages     37  versions      169  top1% 33.73%  gini 0.679  high/critical rows 19.8%
+  npm       all records (Phase 2 view)      packages 15,052  versions  195,515  top1% 52.41%  gini 0.89  high/critical rows 44.24%
+  npm       confirmed vulnerabilities only  packages  2,515  versions  175,181  top1% 28.24%  gini 0.8  high/critical rows 45.95%
+  pypi      all records (Phase 2 view)      packages  1,148  versions   63,879  top1% 15.87%  gini 0.669  high/critical rows 32.62%
+  pypi      confirmed vulnerabilities only  packages  1,063  versions   63,275  top1% 15.11%  gini 0.65  high/critical rows 32.22%
+  rubygems  all records (Phase 2 view)      packages  1,233  versions   19,183  top1% 21.26%  gini 0.824  high/critical rows 36.48%
+  rubygems  confirmed vulnerabilities only  packages    356  versions   17,554  top1% 9.96%  gini 0.604  high/critical rows 36.37%
+Unscored confirmed advisories ranked: 3714 | with OSV severity: 1173 | model agrees with OSV: 49.96 % | ranking ROC-AUC 0.712 | top-100 OSV high 91% vs 46% overall
+Top five entries in the triage list:
+  npm       GHSA-9w87-4j72-gcv7    graphql-code-generator       p=0.6442  reach=1424  OSV high=True
+  npm       GHSA-c59h-r6p8-q9wc    next                         p=0.5908  reach=2032  OSV high=False
+  npm       GHSA-m9c9-mc2h-9wjw    @lodestar/reqresp            p=0.5985  reach=1466  OSV high=False
+  pypi      GHSA-h59x-p739-982c    langchain                    p=0.6965  reach=415  OSV high=False
+  npm       GHSA-vm32-9rqf-rh3r    pnpm                         p=0.5982  reach=1074  OSV high=False
+
+07_uc1_real_burden_and_triage.py finished in 20.2 s
+
+===== 07_uc2_maintenance_risk.py =====
+
+----- cell 2 -----
+Snapshot date used for 'at the time' measures: 2025-02-26 20:06:56
+Packages with at least one confirmed vulnerability: 3971
+
+----- cell 4 -----
+Saved spark_catalog.gold.uc2_registry_coverage: 4 rows
++---------------+--------+-----------------+---------------+--------------+-------------------------------+------------------------------+---------------+------------------+
+|package_manager|packages|found_in_registry|with_dependents|with_downloads|median_releases_before_snapshot|median_days_since_last_release|pct_inactive_2y|pct_deprecated_now|
++---------------+--------+-----------------+---------------+--------------+-------------------------------+------------------------------+---------------+------------------+
+|          cargo|      37|               37|             37|            37|                           42.0|                          27.0|           5.41|              NULL|
+|            npm|    2515|             2514|           1987|          1987|                           21.0|                        1191.0|          58.55|              7.88|
+|           pypi|    1063|             1061|              0|             0|                           43.0|                         143.0|           25.0|              NULL|
+|       rubygems|     356|              355|            355|           355|                           45.0|                         285.0|          33.24|              NULL|
++---------------+--------+-----------------+---------------+--------------+-------------------------------+------------------------------+---------------+------------------+
+
+----- cell 6 -----
+
+Saved spark_catalog.gold.uc2_latest_version_affected: 3,966 rows
++---------------+--------+---------------+-------------------+-------------------------------+
+|package_manager|packages|latest_affected|pct_latest_affected|pct_latest_affected_if_inactive|
++---------------+--------+---------------+-------------------+-------------------------------+
+|          cargo|      37|              1|                2.7|                            0.0|
+|            npm|    2514|            681|              27.09|                          43.34|
+|           pypi|    1060|            218|              20.57|                          56.98|
+|       rubygems|     355|             59|              16.62|                          45.76|
++---------------+--------+---------------+-------------------+-------------------------------+
+
+Examples with affected highest stable releases at the snapshot:
++---------------+---------------------+--------------------------+------------------+-----------------------+--------------------------+------------------+
+|package_manager|         package_name|latest_version_at_snapshot|confirmed_versions|inactive_2y_at_snapshot|         latest_release_at|latest_is_affected|
++---------------+---------------------+--------------------------+------------------+-----------------------+--------------------------+------------------+
+|            npm|               rsshub|                     1.0.0|              4909|                  false|   2020-07-10 03:49:01.704|              true|
+|           pypi|             sickrage|                   10.0.71|              1238|                  false|2023-06-06 07:17:15.291231|              true|
+|            npm|               droppy|                    12.2.0|               669|                   true|   2020-08-24 18:48:13.543|              true|
+|           pypi|    dm-reverb-nightly|        0.15.0.dev20240214|               457|                  false|2024-02-14 11:07:49.836697|              true|
+|           pypi|            langchain|                    0.3.19|               430|                  false|2025-02-17 18:39:47.940066|              true|
+|            npm|                steal|                     2.3.0|               311|                   true|   2022-06-09 01:33:50.137|              true|
+|            npm|               strapi|                    3.6.11|               303|                   true|   2022-11-22 15:32:47.812|              true|
+|            npm|               effect|                    3.13.2|               230|                  false|   2025-02-18 09:34:05.989|              true|
+|            npm|react-bootstrap-table|                     4.3.1|               209|                   true|   2017-12-23 03:05:36.874|              true|
+|           pypi|       vng-api-common|                     2.0.5|               208|                  false|2023-06-20 11:23:29.086881|              true|
+|           pypi|             pandasai|                     2.4.2|               193|                  false| 2025-01-02 18:12:46.15911|              true|
+|           pypi|                plone|                     6.1.0|               178|                  false|2025-02-07 20:55:00.131164|              true|
+|            npm|             grapesjs|                    0.22.5|               174|                  false|   2025-01-15 08:02:11.032|              true|
+|            npm|        mongo-express|                     1.0.2|               169|                  false|   2023-10-02 21:55:28.358|              true|
+|            npm|         @novnc/novnc|                     1.5.0|               156|                  false|   2024-06-18 12:11:50.165|              true|
++---------------+---------------------+--------------------------+------------------+-----------------------+--------------------------+------------------+
+
+----- cell 8 -----
+Saved spark_catalog.gold.uc2_watchlist: 146 rows
++---------------------------+---------------+---------------------+---------------------------------+-----------+----------------+--------------------+------------------+-------------------+--------------------------+------------------+----------------------+------------------------+-----------------------+------------------+-------------+-----------------------+
+|                       tier|package_manager|         package_name|                    usage_measure|usage_value|usage_percentile|confirmed_advisories|confirmed_versions|confirmed_max_score|latest_version_at_snapshot|latest_is_affected|advisories_without_fix|releases_before_snapshot|days_since_last_release|package_deprecated|small_project|releases_after_snapshot|
++---------------------------+---------------+---------------------+---------------------------------+-----------+----------------+--------------------+------------------+-------------------+--------------------------+------------------+----------------------+------------------------+-----------------------+------------------+-------------+-----------------------+
+|1 act now: no fixed release|            npm|            safe-eval|                   npm search API|      224.0|           0.753|                   6|                 6|               10.0|                     0.4.1|              true|                     6|                       6|                   2406|             false|         true|                      0|
+|1 act now: no fixed release|            npm|               xmldom|                   npm search API|     2322.0|           0.912|                   4|                36|                9.8|                     0.6.0|              true|                     3|                      36|                   1411|             false|        false|                      0|
+|1 act now: no fixed release|            npm|            tree-kill|                   npm search API|     1747.0|           0.896|                   3|                12|                9.8|                     1.2.2|             false|                     1|                      13|                   1904|             false|         true|                      0|
+|1 act now: no fixed release|       rubygems|       bootstrap-sass|rubygems.org reverse_dependencies|      317.0|           0.822|                   8|                61|                9.8|                     3.4.1|              true|                     1|                      59|                   2156|              NULL|        false|                      0|
+|1 act now: no fixed release|            npm|       babel-traverse|                   npm search API|      868.0|           0.856|                   1|                78|                9.3|                    6.26.0|              true|                     1|                      78|                   2691|             false|        false|                      0|
+|1 act now: no fixed release|            npm|                  dot|                   npm search API|      569.0|           0.822|                   2|                22|                8.8|                     1.1.3|             false|                     1|                      25|                   1676|             false|        false|                      0|
+|1 act now: no fixed release|            npm|               mockjs|                   npm search API|     1795.0|           0.897|                   1|                10|                8.2|                     1.1.0|              true|                     1|                      10|                   1951|             false|         true|                      0|
+|1 act now: no fixed release|            npm|            git-clone|                   npm search API|      950.0|           0.865|                   1|                 6|                8.1|                     0.2.0|              true|                     1|                       6|                   1247|             false|         true|                      0|
+|1 act now: no fixed release|            npm|                 xlsx|                   npm search API|     6795.0|           0.959|                   5|               108|                7.8|                    0.18.5|              true|                     2|                     171|                   1070|             false|        false|                      0|
+|1 act now: no fixed release|            npm|        html-minifier|                   npm search API|     2146.0|           0.909|                   1|                80|                7.5|                     4.0.0|              true|                     1|                      82|                   2158|             false|        false|                     15|
+|1 act now: no fixed release|            npm|               string|                   npm search API|     1036.0|            0.87|                   1|                43|                7.5|                     3.3.3|              true|                     1|                      44|                   3060|             false|        false|                      0|
+|1 act now: no fixed release|            npm|        bson-objectid|                   npm search API|      549.0|            0.82|                   1|                17|                7.5|                     2.0.4|             false|                     1|                      23|                    828|             false|        false|                      0|
+|1 act now: no fixed release|            npm|          node-static|                   npm search API|      468.0|           0.809|                   2|                26|                7.5|                    0.7.11|              true|                     2|                      26|                   2348|             false|        false|                      0|
+|1 act now: no fixed release|            npm|            useragent|                   npm search API|      445.0|           0.805|                   2|                39|                7.5|                     2.3.0|              true|                     1|                      39|                   2584|             false|        false|                      0|
+|1 act now: no fixed release|            npm|                is_js|                   npm search API|      379.0|           0.792|                   1|                22|                7.5|                     0.9.0|              true|                     1|                      22|                   3088|             false|        false|                      0|
+|1 act now: no fixed release|            npm|              dat.gui|                   npm search API|      267.0|           0.766|                   1|                12|                7.5|                     0.7.9|             false|                     1|                      14|                   1103|             false|         true|                      0|
+|1 act now: no fixed release|            npm|           lodash.set|                   npm search API|     1708.0|           0.894|                   1|                12|                7.4|                     4.3.2|              true|                     1|                      12|                   3119|             false|         true|                      0|
+|1 act now: no fixed release|            npm|                 nedb|                   npm search API|      825.0|            0.85|                   1|                95|                7.3|                     1.8.0|              true|                     1|                      99|                   3299|             false|        false|                      0|
+|1 act now: no fixed release|            npm|           @hapi/boom|                   npm search API|     2797.0|           0.919|                   1|                21|                6.5|                    10.0.1|              true|                     0|                      22|                    746|             false|        false|                      1|
+|1 act now: no fixed release|            npm|       bootstrap-sass|                   npm search API|      530.0|           0.818|                   7|                15|                6.4|                     3.4.3|              true|                     1|                      15|                   1094|             false|         true|                      0|
+|1 act now: no fixed release|            npm|         braft-editor|                   npm search API|      249.0|           0.759|                   1|               145|                6.1|                     2.3.9|             false|                     1|                     150|                   1825|             false|        false|                      0|
+|1 act now: no fixed release|            npm|      materialize-css|                   npm search API|      216.0|           0.751|                   4|                25|                6.1|                     1.0.0|              true|                     4|                      26|                   2362|             false|        false|                      0|
+|1 act now: no fixed release|            npm|openzeppelin-solidity|                   npm search API|      372.0|           0.791|                   1|                62|                5.3|                     4.8.1|             false|                     1|                      77|                    775|             false|        false|                      0|
+|1 act now: no fixed release|            npm|                  hbs|                   npm search API|      497.0|           0.814|                   1|                48|                4.0|                     4.2.0|             false|                     1|                      49|                   1197|             false|        false|                      4|
+|1 act now: no fixed release|            npm|                faker|                   npm search API|     2450.0|           0.915|                   1|                 1|                0.0|                     6.6.6|              true|                     1|                      33|                   1148|             false|        false|                      0|
++---------------------------+---------------+---------------------+---------------------------------+-----------+----------------+--------------------+------------------+-------------------+--------------------------+------------------+----------------------+------------------------+-----------------------+------------------+-------------+-----------------------+
+only showing top 25 rows
+Watchlist grouped by tier:
++---------------+------------------------------------------+-----+
+|package_manager|                                      tier|count|
++---------------+------------------------------------------+-----+
+|            npm|               1 act now: no fixed release|   27|
+|            npm|2 plan replacement: fixed but unmaintained|  108|
+|       rubygems|               1 act now: no fixed release|    1|
+|       rubygems|2 plan replacement: fixed but unmaintained|   10|
++---------------+------------------------------------------+-----+
+
+Confirmed-vulnerable package counts by group:
++---------------+-----------+--------------+-----+
+|package_manager|widely_used|not_maintained|count|
++---------------+-----------+--------------+-----+
+|          cargo|      false|         false|   25|
+|          cargo|      false|          true|    2|
+|          cargo|       true|         false|   10|
+|            npm|      false|         false|  610|
+|            npm|      false|          true|  879|
+|            npm|       true|         false|  363|
+|            npm|       true|          true|  135|
+|       rubygems|      false|         false|  159|
+|       rubygems|      false|          true|  107|
+|       rubygems|       true|         false|   78|
+|       rubygems|       true|          true|   11|
++---------------+-----------+--------------+-----+
+
+Watchlist package releases after the snapshot (based on live registry data in the recorded execution):
++---------------+-----------------------+-----+
+|package_manager|released_after_snapshot|count|
++---------------+-----------------------+-----+
+|            npm|                   true|   32|
+|       rubygems|                   true|    5|
+|       rubygems|                  false|    6|
+|            npm|                  false|  103|
++---------------+-----------------------+-----+
+
+----- cell 10 -----
+Saved spark_catalog.gold.uc2_fix_timing_summary: 23 rows
++---------------+---------------------------------------------+-----+-----+
+|package_manager|                                   fix_timing|count|  pct|
++---------------+---------------------------------------------+-----+-----+
+|          cargo|                   fix more than 7 days after|    1|  2.0|
+|          cargo|fix over a year before (advisory added later)|    3|  6.0|
+|          cargo|             fix up to a year before advisory|   30| 60.0|
+|          cargo|                      fix within 7 days after|   14| 28.0|
+|          cargo|                      no fixed version in OSV|    2|  4.0|
+|            npm|                   fix more than 7 days after|   92| 2.41|
+|            npm|fix over a year before (advisory added later)|  561|14.69|
+|            npm|             fix up to a year before advisory| 1614|42.26|
+|            npm|                      fix within 7 days after|  245| 6.42|
+|            npm|          fixed version not found in registry|  113| 2.96|
+|            npm|                      no fixed version in OSV| 1194|31.26|
+|           pypi|                   fix more than 7 days after| 1051|14.29|
+|           pypi|fix over a year before (advisory added later)|  921|12.52|
+|           pypi|             fix up to a year before advisory| 3821|51.94|
+|           pypi|                      fix within 7 days after|  514| 6.99|
+|           pypi|          fixed version not found in registry|  384| 5.22|
+|           pypi|                      no fixed version in OSV|  666| 9.05|
+|       rubygems|                   fix more than 7 days after|   22|  2.4|
+|       rubygems|fix over a year before (advisory added later)|  347|37.92|
+|       rubygems|             fix up to a year before advisory|  340|37.16|
+|       rubygems|                      fix within 7 days after|  109|11.91|
+|       rubygems|          fixed version not found in registry|   20| 2.19|
+|       rubygems|                      no fixed version in OSV|   77| 8.42|
++---------------+---------------------------------------------+-----+-----+
+
+Saved spark_catalog.gold.uc2_release_burst: 4 rows
++---------------+--------------------------+------------------------+-------------------+------------------+----------------+-------------------+
+|package_manager|pairs_with_recent_releases|mean_releases_30d_before|mean_normal_per_30d|median_burst_ratio|pct_above_normal|median_fix_gap_days|
++---------------+--------------------------+------------------------+-------------------+------------------+----------------+-------------------+
+|          cargo|                        49|                    2.88|               1.78|              1.33|           59.18|               -3.0|
+|            npm|                      2318|                    5.65|               4.93|               1.2|           55.87|              -13.0|
+|           pypi|                      6523|                    2.93|               1.95|               1.5|           60.89|               -5.0|
+|       rubygems|                       717|                    3.21|                2.3|               1.5|           55.79|              -45.0|
++---------------+--------------------------+------------------------+-------------------+------------------+----------------+-------------------+
+
+Real examples: fixes released well before the public advisory
++---------------+-------------+-------------------+-------------------+-----------------------+------------+
+|package_manager| package_name|            vuln_id|       published_at|  first_fix_released_at|fix_gap_days|
++---------------+-------------+-------------------+-------------------+-----------------------+------------+
+|           pypi|     cherrypy|GHSA-76x8-gg39-5jjg|2022-05-01 23:28:42|    2006-01-11 15:38:00|       -5954|
+|           pypi|     cherrypy|GHSA-vx77-5pf4-c9wr|2022-05-01 06:43:18|    2006-01-11 15:38:00|       -5954|
+|           pypi|      roundup|GHSA-9rj9-5wcv-xgf2|2022-05-02 03:38:04|    2006-10-07 03:43:41|       -5686|
+|           pypi|      roundup|GHSA-c3qv-mf8h-434r|2022-05-01 23:40:33|    2008-03-01 08:25:48|       -5174|
+|           pypi|   formencode|GHSA-9jp4-68vc-r8wq|2022-05-17 02:11:13|    2008-03-27 15:25:25|       -5164|
+|           pypi|         trac|GHSA-ww53-wxxr-8f9w|2022-05-17 02:17:20|    2008-11-08 21:32:41|       -4938|
+|           pypi|         trac|GHSA-437p-qw95-wqqr|2022-05-17 02:17:25|    2008-11-08 21:32:41|       -4938|
+|       rubygems|jruby-openssl|GHSA-xgv7-pqqh-h2w9|2023-01-19 17:51:27|2009-12-07 14:09:03.243|       -4791|
+|       rubygems|        spree|GHSA-7h48-m3rw-vr27|2022-05-17 05:31:08|    2009-07-25 17:51:36|       -4679|
+|       rubygems|        spree|GHSA-g466-57gh-cqfw|2022-05-17 05:30:58|    2009-07-25 17:51:36|       -4679|
++---------------+-------------+-------------------+-------------------+-----------------------+------------+
+
+----- cell 12 -----
++-------+--------+------------------------+-----------------+-----------------+------------------------------+--------------------+---------------+-----------------+------------------------------------------------------------+
+|cluster|packages|median_affected_versions|median_advisories|mean_max_severity|median_days_since_last_release|median_releases_180d|pct_inactive_2y|median_dependents|                                            example_packages|
++-------+--------+------------------------+-----------------+-----------------+------------------------------+--------------------+---------------+-----------------+------------------------------------------------------------+
+|      0|    1222|                    10.5|              1.0|             3.11|                        1147.5|                 0.0|           59.7|              4.0|graphql-code-generator, apollo-server-core, ajv, apollo-s...|
+|      1|    1234|                    74.5|              2.0|             7.41|                          16.0|                 7.0|            1.5|             84.0|            rsshub, firebase, gatsby, @budibase/server, next|
+|      2|    1938|                     5.0|              1.0|             8.72|                        1771.0|                 0.0|           72.2|              4.0|knex, thinkjs, steroids, strapi-plugin-content-type-build...|
++-------+--------+------------------------+-----------------+-----------------+------------------------------+--------------------+---------------+-----------------+------------------------------------------------------------+
+
++-------+--------+---------+
+|cluster|packages|watchlist|
++-------+--------+---------+
+|      0|    1222|       59|
+|      1|    1234|        3|
+|      2|    1938|       84|
++-------+--------+---------+
+
+----- cell 14 -----
++----------------------------+--------+-----+--------+------+-----------+--------+-------+
+|                       model|accuracy| f1_1|macro_f1|pr_auc|precision_1|recall_1|roc_auc|
++----------------------------+--------+-----+--------+------+-----------+--------+-------+
+|baseline: >1 advisory so far|   0.701|0.307|   0.558|  0.42|       0.19|   0.792|  0.803|
+|      gradient-boosted trees|   0.928|0.378|    0.67| 0.439|      0.667|   0.264|  0.876|
+|         logistic regression|   0.929|0.308|   0.635| 0.505|      0.833|   0.189|   0.89|
+|               random forest|   0.926| 0.23|   0.595| 0.547|      0.875|   0.132|    0.9|
++----------------------------+--------+-----+--------+------+-----------+--------+-------+
+
+Share with a 2024 advisory: top 20 by model 0.75 | top 20 by advisory count 0.55 | all test packages 0.08
++---------------+-----------------------+-----+-----------+-----------------+------------------+-----------------------+
+|package_manager|           package_name|label|p_next_year|advisories_so_far|releases_last_180d|days_since_last_release|
++---------------+-----------------------+-----+-----------+-----------------+------------------+-----------------------+
+|           pypi|                 gradio|  1.0|     0.8021|               13|                57|                     10|
+|           pypi|  opencv-contrib-python|  1.0|      0.771|               31|                 3|                      1|
+|           pypi|                  vyper|  1.0|     0.7517|               43|                 6|                     89|
+|           pypi|         apache-airflow|  1.0|     0.7287|              136|                19|                     14|
+|            npm|           parse-server|  1.0|     0.5919|               27|                29|                      5|
+|           pypi|          homeassistant|  0.0|     0.5537|                5|                66|                      1|
+|           pypi|                twisted|  1.0|     0.5491|               25|                 4|                     62|
+|           pypi|              pyload-ng|  1.0|      0.541|                9|                 4|                      3|
+|           pypi|              gitpython|  1.0|     0.4829|                8|                 8|                     75|
+|       rubygems|           commonmarker|  1.0|     0.4609|                5|                42|                      4|
+|       rubygems|                   rack|  1.0|     0.4553|               20|                 1|                    154|
+|           pypi|          vantage6-node|  1.0|     0.4546|                3|                26|                     13|
+|           pypi|           ansible-core|  1.0|     0.4483|                2|                37|                     21|
+|            npm|                 joplin|  1.0|     0.4054|               13|                 3|                     32|
+|           pypi|                 sentry|  1.0|     0.3879|                8|                 3|                    160|
+|           pypi|                  repox|  0.0|     0.3739|                5|                 0|                   1721|
+|           pypi|               pygments|  0.0|     0.3523|                8|                 5|                     41|
+|           pypi|               requests|  1.0|     0.3285|               10|                 0|                    224|
+|           pypi|apache-dolphinscheduler|  0.0|      0.326|                6|                 5|                     81|
+|           pypi|                   lxml|  0.0|      0.323|               11|                 3|                      3|
++---------------+-----------------------+-----+-----------+-----------------+------------------+-----------------------+
+
+----- cell 16 -----
+=== 07 Use case 2 summary ===
+  cargo     confirmed-vulnerable packages    37 | found    37 | inactive 2y 5.41% | deprecated now n/a (registry has no flag)
+  npm       confirmed-vulnerable packages 2,515 | found 2,514 | inactive 2y 58.55% | deprecated now 7.88%
+  pypi      confirmed-vulnerable packages 1,063 | found 1,061 | inactive 2y 25.0% | deprecated now n/a (registry has no flag)
+  rubygems  confirmed-vulnerable packages   356 | found   355 | inactive 2y 33.24% | deprecated now n/a (registry has no flag)
+Watchlist size by ecosystem and tier: {('npm', '2'): 108, ('npm', '1'): 27, ('rubygems', '1'): 1, ('rubygems', '2'): 10}
+  tier 1 npm       safe-eval                  npm search API=224  advisories 6  max score 10.0  days since release 2406
+  tier 1 npm       xmldom                     npm search API=2,322  advisories 4  max score 9.8  days since release 1411
+  tier 1 npm       tree-kill                  npm search API=1,747  advisories 3  max score 9.8  days since release 1904
+  tier 1 rubygems  bootstrap-sass             rubygems.org reverse_dependencies=317  advisories 8  max score 9.8  days since release 2156
+  tier 1 npm       babel-traverse             npm search API=868  advisories 1  max score 9.3  days since release 2691
+  tier 1 npm       dot                        npm search API=569  advisories 2  max score 8.8  days since release 1676
+  tier 1 npm       mockjs                     npm search API=1,795  advisories 1  max score 8.2  days since release 1951
+  tier 1 npm       git-clone                  npm search API=950  advisories 1  max score 8.1  days since release 1247
+  tier 1 npm       xlsx                       npm search API=6,795  advisories 5  max score 7.8  days since release 1070
+  tier 1 npm       html-minifier              npm search API=2,146  advisories 1  max score 7.5  days since release 2158
+  fix timing cargo     fix more than 7 days after                    1 (2.0%)
+  fix timing cargo     fix over a year before (advisory added later)      3 (6.0%)
+  fix timing cargo     fix up to a year before advisory             30 (60.0%)
+  fix timing cargo     fix within 7 days after                      14 (28.0%)
+  fix timing cargo     no fixed version in OSV                       2 (4.0%)
+  fix timing npm       fix more than 7 days after                   92 (2.41%)
+  fix timing npm       fix over a year before (advisory added later)    561 (14.69%)
+  fix timing npm       fix up to a year before advisory          1,614 (42.26%)
+  fix timing npm       fix within 7 days after                     245 (6.42%)
+  fix timing npm       fixed version not found in registry         113 (2.96%)
+  fix timing npm       no fixed version in OSV                   1,194 (31.26%)
+  fix timing pypi      fix more than 7 days after                1,051 (14.29%)
+  fix timing pypi      fix over a year before (advisory added later)    921 (12.52%)
+  fix timing pypi      fix up to a year before advisory          3,821 (51.94%)
+  fix timing pypi      fix within 7 days after                     514 (6.99%)
+  fix timing pypi      fixed version not found in registry         384 (5.22%)
+  fix timing pypi      no fixed version in OSV                     666 (9.05%)
+  fix timing rubygems  fix more than 7 days after                   22 (2.4%)
+  fix timing rubygems  fix over a year before (advisory added later)    347 (37.92%)
+  fix timing rubygems  fix up to a year before advisory            340 (37.16%)
+  fix timing rubygems  fix within 7 days after                     109 (11.91%)
+  fix timing rubygems  fixed version not found in registry          20 (2.19%)
+  fix timing rubygems  no fixed version in OSV                      77 (8.42%)
+  release burst cargo     median ratio 1.33  above normal 59.18%  median fix gap -3.0 days
+  release burst npm       median ratio 1.2  above normal 55.87%  median fix gap -13.0 days
+  release burst pypi      median ratio 1.5  above normal 60.89%  median fix gap -5.0 days
+  release burst rubygems  median ratio 1.5  above normal 55.79%  median fix gap -45.0 days
+Next-year top-20 precision: model 0.75 vs advisory-count rule 0.55 vs base rate 0.08
+
+07_uc2_maintenance_risk.py finished in 10.5 s

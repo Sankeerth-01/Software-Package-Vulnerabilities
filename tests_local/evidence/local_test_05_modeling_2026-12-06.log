@@ -1,0 +1,152 @@
+LOCAL SPARK EXECUTION: 2026-12-06; local PySpark 4.0.1 (4 cores).
+The recorded run used the full project data and tests_local/run_notebook_locally.py.
+
+===== 05_modeling.py =====
+
+----- cell 2 -----
+MLflow logging: False
+
+----- cell 4 -----
+
+train        6,412 advisories,  3,575 high/critical (55.8%)
+validation     839 advisories,    501 high/critical (59.7%)
+test         1,833 advisories,  1,071 high/critical (58.4%)
+time_train   6,870 advisories,  3,944 high/critical (57.4%)
+time_test    1,628 advisories,    841 high/critical (51.7%)
+CVE/ID groups appearing in both train and test (must be 0): 0
+Zero-score vulnerability advisories to score later: 4380
+
+----- cell 6 -----
+
+[A severity] baseline: majority class     test           roc_auc=0.500  pr_auc=0.584  precision_1=0.584  recall_1=1.000  f1_1=0.738  macro_f1=0.369  accuracy=0.584
+[A severity] baseline: majority class     time_test      roc_auc=0.500  pr_auc=0.517  precision_1=0.517  recall_1=1.000  f1_1=0.681  macro_f1=0.341  accuracy=0.517
+[A severity] baseline: keyword rule       test           roc_auc=0.593  pr_auc=0.764  precision_1=0.876  recall_1=0.232  f1_1=0.366  macro_f1=0.498  accuracy=0.532
+[A severity] baseline: keyword rule       time_test      roc_auc=0.621  pr_auc=0.703  precision_1=0.796  recall_1=0.334  f1_1=0.471  macro_f1=0.582  accuracy=0.612
+
+----- cell 8 -----
+
+  logistic regression        {'regParam': 0.001, 'elasticNetParam': 0.0} validation PR-AUC 0.736 (20 s)
+  logistic regression        {'regParam': 0.001, 'elasticNetParam': 0.5} validation PR-AUC 0.753 (22 s)
+  logistic regression        {'regParam': 0.01, 'elasticNetParam': 0.0} validation PR-AUC 0.761 (13 s)
+  logistic regression        {'regParam': 0.01, 'elasticNetParam': 0.5} validation PR-AUC 0.802 (18 s)
+  logistic regression        {'regParam': 0.1, 'elasticNetParam': 0.0} validation PR-AUC 0.800 (9 s)
+  logistic regression        {'regParam': 0.1, 'elasticNetParam': 0.5} validation PR-AUC 0.783 (10 s)
+[A severity] logistic regression          validation     pr_auc=0.802
+[A severity] logistic regression          test           roc_auc=0.795  pr_auc=0.825  precision_1=0.750  recall_1=0.840  f1_1=0.793  macro_f1=0.727  accuracy=0.743
+[A severity] logistic regression          time_test      roc_auc=0.672  pr_auc=0.649  precision_1=0.612  recall_1=0.800  f1_1=0.693  macro_f1=0.620  accuracy=0.635
+  naive bayes (text only)    {'smoothing': 0.5} validation PR-AUC 0.741 (2 s)
+  naive bayes (text only)    {'smoothing': 1.0} validation PR-AUC 0.741 (2 s)
+[A severity] naive bayes (text only)      validation     pr_auc=0.741
+[A severity] naive bayes (text only)      test           roc_auc=0.739  pr_auc=0.774  precision_1=0.703  recall_1=0.864  f1_1=0.775  macro_f1=0.678  accuracy=0.708
+[A severity] naive bayes (text only)      time_test      roc_auc=0.609  pr_auc=0.588  precision_1=0.560  recall_1=0.929  f1_1=0.699  macro_f1=0.519  accuracy=0.586
+  random forest              {'numTrees': 100, 'maxDepth': 8} validation PR-AUC 0.840 (6 s)
+  random forest              {'numTrees': 100, 'maxDepth': 12} validation PR-AUC 0.852 (7 s)
+[A severity] random forest                validation     pr_auc=0.852
+[A severity] random forest                test           roc_auc=0.790  pr_auc=0.849  precision_1=0.683  recall_1=0.900  f1_1=0.776  macro_f1=0.654  accuracy=0.697
+[A severity] random forest                time_test      roc_auc=0.701  pr_auc=0.700  precision_1=0.562  recall_1=0.923  f1_1=0.699  macro_f1=0.526  accuracy=0.589
+  gradient-boosted trees     {'maxIter': 40, 'maxDepth': 5} validation PR-AUC 0.828 (18 s)
+[A severity] gradient-boosted trees       validation     pr_auc=0.828
+[A severity] gradient-boosted trees       test           roc_auc=0.812  pr_auc=0.840  precision_1=0.751  recall_1=0.838  f1_1=0.793  macro_f1=0.728  accuracy=0.744
+[A severity] gradient-boosted trees       time_test      roc_auc=0.697  pr_auc=0.704  precision_1=0.591  recall_1=0.839  f1_1=0.694  macro_f1=0.592  accuracy=0.617
+Chosen model (best validation PR-AUC): random forest {'numTrees': 100, 'maxDepth': 12}
+
+----- cell 10 -----
+[A severity] logistic regression (no text) test           roc_auc=0.612  pr_auc=0.671  precision_1=0.628  recall_1=0.786  f1_1=0.698  macro_f1=0.559  accuracy=0.603
+
+----- cell 12 -----
+Zero-score advisories with an OSV severity to check against: 1,307 of 4,380
+[A severity] random forest on zero-score advisories osv_check      roc_auc=0.705  pr_auc=0.707  precision_1=0.449  recall_1=0.850  f1_1=0.587  macro_f1=0.446  accuracy=0.482
++---------------+-------------------+---------------+---------------------------+--------------+------------------+--------------------------+--------------+-------------------+-----------------------------+
+|package_manager|            vuln_id|advisory_source|            example_package|reach_versions|p_high_or_critical|predicted_high_or_critical|osv_cvss_score|ghsa_severity_label|       zero_score_explanation|
++---------------+-------------------+---------------+---------------------------+--------------+------------------+--------------------------+--------------+-------------------+-----------------------------+
+|            npm|GHSA-mf7c-58q5-7v65|           GHSA|     npm-test-sqlite3-trunk|             1|            0.8686|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-w8fh-pvq2-x8c4|           GHSA|                   sonatype|             1|            0.8634|                      true|          NULL|           CRITICAL|OSV has only a severity label|
+|            npm|GHSA-7xcv-wvr7-4h6p|           GHSA|              an0n-chat-lib|             1|            0.8634|                      true|          NULL|           CRITICAL|OSV has only a severity label|
+|            npm|GHSA-qv2g-99x4-45x6|           GHSA|                discord-fix|             1|            0.8624|                      true|          NULL|           CRITICAL|OSV has only a severity label|
+|            npm|GHSA-4ccc-jm2p-vg3p|           GHSA| windows-latestchromedriver|             1|            0.8622|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-w9mf-24h3-9wxf|           GHSA|           windows-iedriver|             1|            0.8622|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-5rm3-qhxf-rh3r|           GHSA|           co-cli-installer|             2|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-4v2c-g2xc-47fv|           GHSA|                     massif|             1|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-7ww4-c3mj-93cf|           GHSA|                  pm2-kafka|             1|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-3x83-p476-vv95|           GHSA|selenium-standalone-painful|             1|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-mpww-j7xj-cj35|           GHSA|              native-opencv|             2|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-p65h-233c-jxvm|           GHSA|             resourcehacker|             3|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-ph8p-2g97-9654|           GHSA|               jstestdriver|             1|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-5pq8-2q24-mj3p|           GHSA|        fis-parser-sass-bin|             2|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-wg5r-c793-w5w2|           GHSA|             mystem-wrapper|             2|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-6fvw-7vch-x489|           GHSA|            selenium-portal|             3|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-3w76-x94r-pw44|           GHSA|              rs-brightcove|             2|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-722q-3g9x-vp8q|           GHSA|              tomita-parser|             3|             0.862|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-vcph-57hv-89c4|           GHSA|                    serc.js|             2|            0.8611|                      true|          NULL|               HIGH|OSV has only a severity label|
+|            npm|GHSA-g7w9-vm5m-48q8|           GHSA|                   arcanist|             1|            0.8611|                      true|          NULL|           MODERATE|OSV has only a severity label|
++---------------+-------------------+---------------+---------------------------+--------------+------------------+--------------------------+--------------+-------------------+-----------------------------+
+
+----- cell 14 -----
+Packages in the clustering population: 4394
+[B clusters] k-means (all features)       k=3            silhouette=0.379
+[B clusters] bisecting k-means (all features) k=3            silhouette=0.184
+[B clusters] k-means (primary data only)  k=3            silhouette=0.603
+[B clusters] k-means (all features)       k=4            silhouette=0.388
+[B clusters] bisecting k-means (all features) k=4            silhouette=0.358
+[B clusters] k-means (primary data only)  k=4            silhouette=0.558
+[B clusters] k-means (all features)       k=5            silhouette=0.331
+[B clusters] bisecting k-means (all features) k=5            silhouette=0.298
+[B clusters] k-means (primary data only)  k=5            silhouette=0.549
+[B clusters] k-means (all features)       k=6            silhouette=0.343
+[B clusters] bisecting k-means (all features) k=6            silhouette=0.278
+[B clusters] k-means (primary data only)  k=6            silhouette=0.541
+[B clusters] k-means (all features)       k=7            silhouette=0.325
+[B clusters] bisecting k-means (all features) k=7            silhouette=0.278
+[B clusters] k-means (primary data only)  k=7            silhouette=0.535
+[B clusters] k-means (all features)       k=8            silhouette=0.323
+[B clusters] bisecting k-means (all features) k=8            silhouette=0.250
+[B clusters] k-means (primary data only)  k=8            silhouette=0.563
+Chosen k: 3
++-------+--------+------------------------+-----------------+-----------------+------------------------------+--------------------+---------------+-----------------+------------------------------------------------------------+
+|cluster|packages|median_affected_versions|median_advisories|mean_max_severity|median_days_since_last_release|median_releases_180d|pct_inactive_2y|median_dependents|                                            example_packages|
++-------+--------+------------------------+-----------------+-----------------+------------------------------+--------------------+---------------+-----------------+------------------------------------------------------------+
+|      0|    1222|                    10.5|              1.0|             3.11|                        1147.5|                 0.0|           59.7|              4.0|graphql-code-generator, apollo-server-core, ajv, apollo-s...|
+|      1|    1234|                    74.5|              2.0|             7.41|                          16.0|                 7.0|            1.5|             84.0|            rsshub, firebase, gatsby, @budibase/server, next|
+|      2|    1938|                     5.0|              1.0|             8.72|                        1771.0|                 0.0|           72.2|              4.0|knex, thinkjs, steroids, strapi-plugin-content-type-build...|
++-------+--------+------------------------+-----------------+-----------------+------------------------------+--------------------+---------------+-----------------+------------------------------------------------------------+
+
+----- cell 16 -----
+Population: 3466 | positives: 272 | train 2830 | test 636
+[C next-year] baseline: >1 advisory so far test           roc_auc=0.803  pr_auc=0.420  precision_1=0.190  recall_1=0.792  f1_1=0.307  macro_f1=0.558  accuracy=0.701
+[C next-year] logistic regression          test           roc_auc=0.890  pr_auc=0.505  precision_1=0.833  recall_1=0.189  f1_1=0.308  macro_f1=0.635  accuracy=0.929
+[C next-year] random forest                test           roc_auc=0.900  pr_auc=0.547  precision_1=0.875  recall_1=0.132  f1_1=0.230  macro_f1=0.595  accuracy=0.926
+Random forest feature importance: [('log_advisories_so_far', 0.319), ('log_days_since_last_advisory', 0.18), ('log_releases_last_180d', 0.116), ('log_days_since_last_release', 0.104), ('log_releases_so_far', 0.086), ('log_age_days', 0.071), ('max_score_so_far', 0.057), ('ecosystem_0', 0.03)]
+[C next-year] gradient-boosted trees       test           roc_auc=0.876  pr_auc=0.439  precision_1=0.667  recall_1=0.264  f1_1=0.378  macro_f1=0.670  accuracy=0.928
+
+----- cell 18 -----
+
+=== 05 Modeling summary ===
+Task A sizes: {'train': (6412, 3575), 'validation': (839, 501), 'test': (1833, 1071), 'time_train': (6870, 3944), 'time_test': (1628, 841)}
+Task A chosen model: random forest {'numTrees': 100, 'maxDepth': 12}
++-----------+--------------------------------------+---------+--------+------+-------+
+|       task|                                 model|    split|macro_f1|pr_auc|roc_auc|
++-----------+--------------------------------------+---------+--------+------+-------+
+| A severity|random forest on zero-score advisories|osv_check|   0.446| 0.707|  0.705|
+| A severity|                baseline: keyword rule|     test|   0.498| 0.764|  0.593|
+| A severity|              baseline: majority class|     test|   0.369| 0.584|    0.5|
+| A severity|                gradient-boosted trees|     test|   0.728|  0.84|  0.812|
+| A severity|                   logistic regression|     test|   0.727| 0.825|  0.795|
+| A severity|         logistic regression (no text)|     test|   0.559| 0.671|  0.612|
+| A severity|               naive bayes (text only)|     test|   0.678| 0.774|  0.739|
+| A severity|                         random forest|     test|   0.654| 0.849|   0.79|
+| A severity|                baseline: keyword rule|time_test|   0.582| 0.703|  0.621|
+| A severity|              baseline: majority class|time_test|   0.341| 0.517|    0.5|
+| A severity|                gradient-boosted trees|time_test|   0.592| 0.704|  0.697|
+| A severity|                   logistic regression|time_test|    0.62| 0.649|  0.672|
+| A severity|               naive bayes (text only)|time_test|   0.519| 0.588|  0.609|
+| A severity|                         random forest|time_test|   0.526|   0.7|  0.701|
+|C next-year|          baseline: >1 advisory so far|     test|   0.558|  0.42|  0.803|
+|C next-year|                gradient-boosted trees|     test|    0.67| 0.439|  0.876|
+|C next-year|                   logistic regression|     test|   0.635| 0.505|   0.89|
+|C next-year|                         random forest|     test|   0.595| 0.547|    0.9|
++-----------+--------------------------------------+---------+--------+------+-------+
+
+Task B chosen k: 3 | silhouette: 0.379
+Timings (seconds): A 193.6 | B 25.0 | C 29.3
+
+05_modeling.py finished in 251.9 s

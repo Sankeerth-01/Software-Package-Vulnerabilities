@@ -1,0 +1,120 @@
+LOCAL SPARK EXECUTION: 2026-12-06; local PySpark 4.0.1 (4 cores).
+The recorded run used the full project data and tests_local/run_notebook_locally.py.
+
+
+===== 03_gold_build.py =====
+
+----- cell 2 -----
+Reading spark_catalog.silver.associations (884,137 rows)
+
+----- cell 4 -----
+
+Saved spark_catalog.gold.advisory_profile: 26,640 rows
+Pairs whose rows carry different scores: 0
+
+----- cell 6 -----
+
+Saved spark_catalog.gold.package_profile: 17,583 rows
+
+----- cell 8 -----
+
+Saved spark_catalog.gold.burden_shares: 17,583 rows
+Saved spark_catalog.gold.lorenz_points: 800 rows
+
+----- cell 10 -----
+
+Saved spark_catalog.gold.ecosystem_summary: 8 rows
++---------------+------------+--------+--------+------------+------------------------+---------------------+-----------------------------+---------------------+------------------+---------------------------+------------------------+-----------------+--------------------------+---------------------------+-----+--------------------+-----------------------------+
+|package_manager|associations|packages|versions|advisory_ids|pct_high_critical_by_row|pct_zero_score_by_row|pct_high_critical_by_advisory|median_advisory_reach|max_advisory_reach|median_versions_per_package|max_versions_per_package|top_1pct_packages|top_1pct_version_share_pct|top_10pct_version_share_pct| gini|               scope|share_of_all_associations_pct|
++---------------+------------+--------+--------+------------+------------------------+---------------------+-----------------------------+---------------------+------------------+---------------------------+------------------------+-----------------+--------------------------+---------------------------+-----+--------------------+-----------------------------+
+|          cargo|        2735|     150|     707|        1017|                   44.35|                23.62|                        31.86|                  1.0|                57|                        1.0|                      57|                2|                     12.02|                      47.38|  0.6|         all_records|                         0.31|
+|            npm|      375126|   15052|  195515|       16847|                   44.24|                17.15|                        13.65|                  1.0|              4909|                        1.0|                    4909|              151|                     52.41|                      91.36| 0.89|         all_records|                        42.43|
+|           pypi|      448966|    1148|   63879|        6815|                   32.62|                30.33|                        30.24|                 36.0|              1420|                       24.0|                    1420|               12|                     15.87|                      51.82|0.669|         all_records|                        50.78|
+|       rubygems|       57310|    1233|   19183|        1961|                   36.48|                30.84|                        23.56|                  2.0|               444|                        1.0|                     482|               13|                     21.26|                      74.27|0.824|         all_records|                         6.48|
+|          cargo|        2730|     145|     702|        1012|                   44.43|                23.48|                        32.02|                  1.0|                57|                        2.0|                      57|                2|                     12.11|                      47.72|0.598|vulnerabilities_only|                         0.32|
+|            npm|      357903|    2721|  178327|        4511|                   46.37|                13.17|                        50.99|                 13.0|              4909|                       12.0|                    4909|               28|                     28.83|                      69.73|0.804|vulnerabilities_only|                        41.33|
+|           pypi|      448924|    1119|   63837|        6786|                   32.62|                30.33|                        30.37|                 36.5|              1420|                       25.0|                    1420|               12|                     15.88|                      51.23|0.661|vulnerabilities_only|                        51.84|
+|       rubygems|       56426|     427|   18299|        1155|                   37.05|                29.75|                         40.0|                 22.0|               444|                       19.0|                     482|                5|                     11.72|                      45.74|0.646|vulnerabilities_only|                         6.52|
++---------------+------------+--------+--------+------------+------------------------+---------------------+-----------------------------+---------------------+------------------+---------------------------+------------------------+-----------------+--------------------------+---------------------------+-----+--------------------+-----------------------------+
+
+----- cell 12 -----
+Saved spark_catalog.gold.advisory_count_distribution: 56 rows
++---------------+---------+--------+-----------+---------------+
+|package_manager|   bucket|packages|      scope|pct_of_packages|
++---------------+---------+--------+-----------+---------------+
+|          cargo|    01: 1|      82|all_records|          54.67|
+|          cargo|    02: 2|      25|all_records|          16.67|
+|          cargo|  03: 3-5|      29|all_records|          19.33|
+|          cargo| 04: 6-10|       8|all_records|           5.33|
+|          cargo|05: 11-20|       2|all_records|           1.33|
+|          cargo|06: 21-50|       2|all_records|           1.33|
+|          cargo|  07: 51+|       2|all_records|           1.33|
+|            npm|    01: 1|   14422|all_records|          95.81|
+|            npm|    02: 2|     323|all_records|           2.15|
+|            npm|  03: 3-5|     214|all_records|           1.42|
+|            npm| 04: 6-10|      53|all_records|           0.35|
+|            npm|05: 11-20|      27|all_records|           0.18|
+|            npm|06: 21-50|      10|all_records|           0.07|
+|            npm|  07: 51+|       3|all_records|           0.02|
+|           pypi|    01: 1|     362|all_records|          31.53|
+|           pypi|    02: 2|     355|all_records|          30.92|
+|           pypi|  03: 3-5|     216|all_records|          18.82|
+|           pypi| 04: 6-10|     125|all_records|          10.89|
+|           pypi|05: 11-20|      48|all_records|           4.18|
+|           pypi|06: 21-50|      25|all_records|           2.18|
+|           pypi|  07: 51+|      17|all_records|           1.48|
+|       rubygems|    01: 1|    1051|all_records|          85.24|
+|       rubygems|    02: 2|      80|all_records|           6.49|
+|       rubygems|  03: 3-5|      62|all_records|           5.03|
+|       rubygems| 04: 6-10|      18|all_records|           1.46|
++---------------+---------+--------+-----------+---------------+
+only showing top 25 rows
+
+----- cell 14 -----
+
+Saved spark_catalog.gold.phase2_reconciliation: 32 rows
+Reconciliation: 32 of 32 measures match Phase 2
++---------+-------+------+------+-------+
+|ecosystem|measure|phase2|phase3|matches|
++---------+-------+------+------+-------+
++---------+-------+------+------+-------+
+
+----- cell 16 -----
++---------------+-----------------+------------------+-----------------+------------+------------+-------------------------+-------------------+
+|package_manager|rank_in_ecosystem|      package_name|affected_versions|advisory_ids|max_severity|pct_of_ecosystem_versions|pct_of_all_versions|
++---------------+-----------------+------------------+-----------------+------------+------------+-------------------------+-------------------+
+|          cargo|                1|aliyundrive-webdav|               57|           1|         0.0|                     8.06|               0.02|
+|          cargo|                2|     qdrant-client|               28|           1|         9.8|                     3.96|               0.01|
+|          cargo|                3|            duckdb|               26|           3|         9.8|                     3.68|               0.01|
+|          cargo|                4|             nginx|               23|           5|         9.8|                     3.25|               0.01|
+|          cargo|                5|         aws-sigv4|               22|           1|         5.5|                     3.11|               0.01|
+|            npm|                1|            rsshub|             4909|           6|         8.8|                     2.51|               1.76|
+|            npm|                2|          firebase|             3558|           1|         5.3|                     1.82|               1.27|
+|            npm|                3|            gatsby|             2864|           1|         4.3|                     1.46|               1.03|
+|            npm|                4|  @budibase/server|             2640|           1|         9.8|                     1.35|               0.95|
+|            npm|                5|              next|             2630|          20|         7.5|                     1.35|               0.94|
+|           pypi|                1|                cg|             1420|           1|         6.1|                     2.22|               0.51|
+|           pypi|                2|          sickrage|             1238|           5|         9.8|                     1.94|               0.44|
+|           pypi|                3|     homeassistant|             1187|           6|         7.5|                     1.86|               0.43|
+|           pypi|                4|           litellm|              925|           8|         9.8|                     1.45|               0.33|
+|           pypi|                5|strawberry-graphql|              900|           3|         8.0|                     1.41|               0.32|
+|       rubygems|                1|        actionpack|              482|          69|         7.5|                     2.51|               0.17|
+|       rubygems|                2|      activerecord|              430|          24|         9.8|                     2.24|               0.15|
+|       rubygems|                3|     activesupport|              429|          15|         9.8|                     2.24|               0.15|
+|       rubygems|                4|               avo|              408|           4|         8.3|                     2.13|               0.15|
+|       rubygems|                5|      actionmailer|              396|           2|         0.0|                     2.06|               0.14|
++---------------+-----------------+------------------+-----------------+------------+------------+-------------------------+-------------------+
+
+----- cell 18 -----
+=== 03 Gold summary ===
+spark_catalog.gold.advisory_profile: 26,640 rows
+spark_catalog.gold.package_profile: 17,583 rows
+spark_catalog.gold.burden_shares: 17,583 rows
+spark_catalog.gold.ecosystem_summary: 8 rows
+spark_catalog.gold.lorenz_points: 800 rows
+spark_catalog.gold.advisory_count_distribution: 56 rows
+spark_catalog.gold.phase2_reconciliation: 32 rows
+Phase 2 reconciliation: 32 of 32 measures match
+Timings (seconds): {'profiles_s': 11.7, 'burden_s': 4.3, 'summary_s': 4.3}
+
+03_gold_build.py finished in 28.0 s
