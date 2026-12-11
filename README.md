@@ -75,7 +75,7 @@ Everything runs on **Databricks Free Edition with serverless compute** and Unity
   - [the 17 improvement areas tracker](docs/phase3/improvement_areas_tracker.md)
   - [design decisions and dead ends](docs/phase3/design_decisions_and_dead_ends.md)
   - [team contributions](docs/phase3/team_contributions.md)
-- `presentation/` holds our final slides (PowerPoint and PDF).
+- `presentation/` holds our final slides (`Phase3_Presentation_Final.pptx`).
 - `docs/phase2/README_phase2.md` is our Phase 2 README, kept for reference.
 - The Phase 1 and Phase 2 work is unchanged in `src/`, `notebooks/`, `figures/`, `results/`, `research_plan.md` and `phase2_report.md`.
 
