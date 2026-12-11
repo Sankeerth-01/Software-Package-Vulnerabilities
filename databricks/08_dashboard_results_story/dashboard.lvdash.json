@@ -1,0 +1,3837 @@
+{
+  "datasets": [
+    {
+      "name": "df47b573",
+      "displayName": "d01_headline_numbers",
+      "queryLines": [
+        "SELECT\r\n",
+        "  (SELECT COUNT(*)\r\n",
+        "   FROM workspace.bronze.associations_raw)\r\n",
+        "   AS raw_rows,\r\n",
+        "\r\n",
+        "  (SELECT COUNT(*)\r\n",
+        "   FROM workspace.silver.associations)\r\n",
+        "   AS silver_rows,\r\n",
+        "\r\n",
+        "  (SELECT COUNT(*)\r\n",
+        "   FROM workspace.gold.associations_validated\r\n",
+        "   WHERE in_validated_scope)\r\n",
+        "   AS confirmed_vulnerability_rows,\r\n",
+        "\r\n",
+        "  (SELECT COUNT(DISTINCT package_manager, package_name)\r\n",
+        "   FROM workspace.gold.associations_validated\r\n",
+        "   WHERE in_validated_scope)\r\n",
+        "   AS confirmed_vulnerable_packages;"
+      ]
+    },
+    {
+      "name": "66240721",
+      "displayName": "d02_record_composition",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       row_label,\r\n",
+        "       rows,\r\n",
+        "       packages,\r\n",
+        "       advisory_ids,\r\n",
+        "       pct_of_ecosystem_rows\r\n",
+        "FROM workspace.gold.uc1_record_composition\r\n",
+        "ORDER BY package_manager, rows DESC;"
+      ]
+    },
+    {
+      "name": "d62a8e26",
+      "displayName": "d03_burden_before_after",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       view,\r\n",
+        "       packages,\r\n",
+        "       affected_versions,\r\n",
+        "       top1pct_share,\r\n",
+        "       top10pct_share,\r\n",
+        "       gini,\r\n",
+        "       pct_rows_high_critical\r\n",
+        "FROM workspace.gold.uc1_burden_before_after\r\n",
+        "ORDER BY package_manager, view;"
+      ]
+    },
+    {
+      "name": "f4efcb14",
+      "displayName": "d04_lorenz_points",
+      "queryLines": [
+        "SELECT scope,\r\n",
+        "       package_manager,\r\n",
+        "       point,\r\n",
+        "       package_share,\r\n",
+        "       burden_share\r\n",
+        "FROM workspace.gold.lorenz_points\r\n",
+        "ORDER BY scope, package_manager, point;"
+      ]
+    },
+    {
+      "name": "74a032d3",
+      "displayName": "d05_top_packages",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       rank,\r\n",
+        "       package_name,\r\n",
+        "       confirmed_versions,\r\n",
+        "       advisories,\r\n",
+        "       max_score,\r\n",
+        "       example_advisories\r\n",
+        "FROM workspace.gold.uc1_top_packages_validated\r\n",
+        "ORDER BY package_manager, rank;"
+      ]
+    },
+    {
+      "name": "73baf948",
+      "displayName": "d06_zero_score_reasons",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       record_type,\r\n",
+        "       zero_score_explanation,\r\n",
+        "       advisories,\r\n",
+        "       pct_of_ecosystem_zero_scores\r\n",
+        "FROM workspace.gold.uc1_zero_score_reasons;"
+      ]
+    },
+    {
+      "name": "31483318",
+      "displayName": "d07_triage_list",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       vuln_id,\r\n",
+        "       example_package,\r\n",
+        "       reach_versions,\r\n",
+        "       p_high_or_critical,\r\n",
+        "       priority_score,\r\n",
+        "       osv_cvss_score,\r\n",
+        "       ghsa_severity_label,\r\n",
+        "       osv_says_high\r\n",
+        "FROM workspace.gold.uc1_triage_list\r\n",
+        "ORDER BY priority_score DESC\r\n",
+        "LIMIT 200;"
+      ]
+    },
+    {
+      "name": "c51d54c4",
+      "displayName": "d08_model_results",
+      "queryLines": [
+        "SELECT task,\r\n",
+        "       model,\r\n",
+        "       split,\r\n",
+        "       metric,\r\n",
+        "       ROUND(value, 3) AS value,\r\n",
+        "       params,\r\n",
+        "       note\r\n",
+        "FROM workspace.gold.model_results\r\n",
+        "WHERE metric IN (\r\n",
+        "    'pr_auc',\r\n",
+        "    'roc_auc',\r\n",
+        "    'macro_f1',\r\n",
+        "    'precision_1',\r\n",
+        "    'recall_1',\r\n",
+        "    'f1_1',\r\n",
+        "    'silhouette'\r\n",
+        ");"
+      ]
+    },
+    {
+      "name": "3ee86a40",
+      "displayName": "d09_ai_eval",
+      "queryLines": [
+        "SELECT experiment,\r\n",
+        "       version,\r\n",
+        "       metric,\r\n",
+        "       ROUND(value, 3) AS value,\r\n",
+        "       endpoint,\r\n",
+        "       run_at_utc\r\n",
+        "FROM workspace.gold.ai_eval\r\n",
+        "QUALIFY ROW_NUMBER() OVER (\r\n",
+        "    PARTITION BY experiment, version, metric\r\n",
+        "    ORDER BY run_at_utc DESC\r\n",
+        ") = 1;"
+      ]
+    },
+    {
+      "name": "d794e304",
+      "displayName": "d10_high_critical_by_type",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       category,\r\n",
+        "       high_critical_advisories,\r\n",
+        "       pct,\r\n",
+        "       category_source\r\n",
+        "FROM workspace.gold.uc1_high_critical_by_type;"
+      ]
+    },
+    {
+      "name": "41f585c9",
+      "displayName": "d11_registry_coverage",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM workspace.gold.uc2_registry_coverage\r\n",
+        "ORDER BY package_manager;"
+      ]
+    },
+    {
+      "name": "c10d9cb7",
+      "displayName": "d12_watchlist",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       package_name,\r\n",
+        "       usage_measure,\r\n",
+        "       usage_value,\r\n",
+        "       usage_percentile,\r\n",
+        "       confirmed_advisories,\r\n",
+        "       confirmed_max_score,\r\n",
+        "       releases_before_snapshot,\r\n",
+        "       days_since_last_release,\r\n",
+        "       package_deprecated,\r\n",
+        "       small_project,\r\n",
+        "       releases_after_snapshot\r\n",
+        "FROM workspace.gold.uc2_watchlist\r\n",
+        "ORDER BY confirmed_max_score DESC,\r\n",
+        "         usage_value DESC;"
+      ]
+    },
+    {
+      "name": "9c807070",
+      "displayName": "d13_fix_timing",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       fix_timing,\r\n",
+        "       count AS pairs,\r\n",
+        "       pct\r\n",
+        "FROM workspace.gold.uc2_fix_timing_summary;"
+      ]
+    },
+    {
+      "name": "0780d6fa",
+      "displayName": "d14_release_burst",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM workspace.gold.uc2_release_burst\r\n",
+        "ORDER BY package_manager;"
+      ]
+    },
+    {
+      "name": "61047dd5",
+      "displayName": "d15_latest_version_affected",
+      "queryLines": [
+        "SELECT package_manager,\r\n",
+        "       COUNT(*) AS packages,\r\n",
+        "       SUM(CAST(latest_is_affected AS INT)) AS latest_affected,\r\n",
+        "       ROUND(100 * AVG(CAST(latest_is_affected AS INT)), 2)\r\n",
+        "           AS pct_latest_affected\r\n",
+        "FROM workspace.gold.uc2_latest_version_affected\r\n",
+        "GROUP BY package_manager\r\n",
+        "ORDER BY package_manager;"
+      ]
+    },
+    {
+      "name": "cc9472eb",
+      "displayName": "d16_clusters",
+      "queryLines": [
+        "SELECT *\r\n",
+        "FROM workspace.gold.cluster_profiles\r\n",
+        "ORDER BY cluster;"
+      ]
+    },
+    {
+      "name": "0fb1cc3f",
+      "displayName": "d17_secondary_match",
+      "queryLines": [
+        "SELECT source,\r\n",
+        "       what,\r\n",
+        "       package_manager,\r\n",
+        "       total,\r\n",
+        "       matched,\r\n",
+        "       match_rate_pct\r\n",
+        "FROM workspace.gold.secondary_match_report\r\n",
+        "ORDER BY source, what, package_manager;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "7e192807",
+      "displayName": "01 - Vulnerability Burden",
+      "layout": [
+        {
+          "widget": {
+            "name": "original-association-records",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "df47b573",
+                  "fields": [
+                    {
+                      "name": "sum(raw_rows)",
+                      "expression": "SUM(`raw_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Raw Records"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(raw_rows)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "cleaned-association-records",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "df47b573",
+                  "fields": [
+                    {
+                      "name": "sum(silver_rows)",
+                      "expression": "SUM(`silver_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Cleaned Records"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(silver_rows)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "confirmed-vulnerability-records",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "df47b573",
+                  "fields": [
+                    {
+                      "name": "sum(confirmed_vulnerability_rows)",
+                      "expression": "SUM(`confirmed_vulnerability_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Confirmed Vulnerabilities"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(confirmed_vulnerability_rows)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "confirmed-vulnerable-packages",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "df47b573",
+                  "fields": [
+                    {
+                      "name": "sum(confirmed_vulnerable_packages)",
+                      "expression": "SUM(`confirmed_vulnerable_packages`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Vulnerable Packages"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(confirmed_vulnerable_packages)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "record-composition-by-ecosystem",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "66240721",
+                  "fields": [
+                    {
+                      "name": "row_label",
+                      "expression": "`row_label`"
+                    },
+                    {
+                      "name": "sum(rows)",
+                      "expression": "SUM(`rows`)"
+                    },
+                    {
+                      "name": "sum(packages)",
+                      "expression": "SUM(`packages`)"
+                    },
+                    {
+                      "name": "sum(advisory_ids)",
+                      "expression": "SUM(`advisory_ids`)"
+                    },
+                    {
+                      "name": "sum(pct_of_ecosystem_rows)",
+                      "expression": "SUM(`pct_of_ecosystem_rows`)"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Record Composition by Ecosystem"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(pct_of_ecosystem_rows)",
+                  "axis": {
+                    "title": "Share of Ecosystem Records (%)"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "row_label",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "confirmed vulnerability",
+                        "color": "#2375A8"
+                      },
+                      {
+                        "value": "malware report",
+                        "color": "#C85070"
+                      },
+                      {
+                        "value": "wrong link",
+                        "color": "#C89930"
+                      },
+                      {
+                        "value": "not checkable",
+                        "color": "#15AFDD"
+                      },
+                      {
+                        "value": "fixed version listed as affected",
+                        "color": "#52A870"
+                      }
+                    ]
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "sum(pct_of_ecosystem_rows)",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 1
+                      }
+                    },
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "sum(rows)"
+                  },
+                  {
+                    "fieldName": "sum(packages)"
+                  },
+                  {
+                    "fieldName": "sum(advisory_ids)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "0d32e306",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d62a8e26",
+                  "fields": [
+                    {
+                      "name": "view",
+                      "expression": "`view`"
+                    },
+                    {
+                      "name": "avg(packages)",
+                      "expression": "AVG(`packages`)"
+                    },
+                    {
+                      "name": "avg(affected_versions)",
+                      "expression": "AVG(`affected_versions`)"
+                    },
+                    {
+                      "name": "avg(top10pct_share)",
+                      "expression": "AVG(`top10pct_share`)"
+                    },
+                    {
+                      "name": "avg(gini)",
+                      "expression": "AVG(`gini`)"
+                    },
+                    {
+                      "name": "avg(pct_rows_high_critical)",
+                      "expression": "AVG(`pct_rows_high_critical`)"
+                    },
+                    {
+                      "name": "avg(top1pct_share)",
+                      "expression": "AVG(`top1pct_share`)"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "Burden Before vs After Validation",
+                "description": {
+                  "fields": [],
+                  "value": "Share of the ecosystem's vulnerability burden carried by the top 1% of packages, before and after restricting to confirmed vulnerabilities."
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(top1pct_share)",
+                  "axis": {
+                    "title": "Burden Share of Top 1% of Packages"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "view",
+                  "legend": {
+                    "position": "right",
+                    "title": "View"
+                  },
+                  "scale": {
+                    "mappings": [
+                      {
+                        "color": "#2375A8",
+                        "value": "all records (Phase 2 view)"
+                      },
+                      {
+                        "color": "#C85070",
+                        "value": "confirmed vulnerabilities only"
+                      }
+                    ],
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(top1pct_share)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "avg(packages)"
+                  },
+                  {
+                    "fieldName": "avg(affected_versions)"
+                  },
+                  {
+                    "fieldName": "avg(top10pct_share)"
+                  },
+                  {
+                    "fieldName": "avg(gini)"
+                  },
+                  {
+                    "fieldName": "avg(pct_rows_high_critical)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "lorenz-concentration-curve",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f4efcb14",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_share",
+                      "expression": "`package_share`"
+                    },
+                    {
+                      "name": "burden_share",
+                      "expression": "`burden_share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": true,
+                "title": "Concentration of Vulnerability Burden",
+                "description": {
+                  "value": "Lorenz curves: cumulative share of vulnerability burden vs cumulative share of packages. The further the curve bows away from the diagonal, the more concentrated the burden. Confirmed-vulnerabilities scope is shown by default; change it with the Scope filter.",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_share",
+                  "axis": {
+                    "title": "Cumulative Share of Packages"
+                  },
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative",
+                    "domain": {
+                      "type": "custom",
+                      "min": 0,
+                      "max": 1
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "burden_share",
+                  "axis": {
+                    "title": "Cumulative Share of Vulnerability Burden"
+                  },
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  },
+                  "scale": {
+                    "type": "quantitative",
+                    "domain": {
+                      "type": "custom",
+                      "min": 0,
+                      "max": 1
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "package_manager",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "cargo",
+                        "color": "#C89930"
+                      },
+                      {
+                        "value": "npm",
+                        "color": "#2375A8"
+                      },
+                      {
+                        "value": "pypi",
+                        "color": "#52A870"
+                      },
+                      {
+                        "value": "rubygems",
+                        "color": "#C85070"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 8,
+            "width": 9,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "lorenz-scope-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f66f171083ae7d800c3447b4d8_scope",
+                "query": {
+                  "datasetName": "f4efcb14",
+                  "fields": [
+                    {
+                      "name": "scope",
+                      "expression": "`scope`"
+                    },
+                    {
+                      "name": "scope_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "scale": {
+                "type": "categorical",
+                "sort": {
+                  "by": "natural-order"
+                }
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "vulnerabilities_only"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Lorenz Curve Scope"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "scope",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f66f171083ae7d800c3447b4d8_scope"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "burden-comparison-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d62a8e26",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "view",
+                      "expression": "`view`"
+                    },
+                    {
+                      "name": "packages",
+                      "expression": "`packages`"
+                    },
+                    {
+                      "name": "affected_versions",
+                      "expression": "`affected_versions`"
+                    },
+                    {
+                      "name": "top1pct_share",
+                      "expression": "`top1pct_share`"
+                    },
+                    {
+                      "name": "top10pct_share",
+                      "expression": "`top10pct_share`"
+                    },
+                    {
+                      "name": "gini",
+                      "expression": "`gini`"
+                    },
+                    {
+                      "name": "pct_rows_high_critical",
+                      "expression": "`pct_rows_high_critical`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Vulnerability Burden Comparison"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "view",
+                    "displayName": "View"
+                  },
+                  {
+                    "fieldName": "packages",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false
+                    },
+                    "displayName": "Packages"
+                  },
+                  {
+                    "fieldName": "affected_versions",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false
+                    },
+                    "displayName": "Affected Versions"
+                  },
+                  {
+                    "fieldName": "top1pct_share",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    },
+                    "displayName": "Top 1% Share (%)"
+                  },
+                  {
+                    "fieldName": "top10pct_share",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    },
+                    "displayName": "Top 10% Share (%)"
+                  },
+                  {
+                    "fieldName": "gini",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 3
+                      }
+                    },
+                    "displayName": "Gini Coefficient"
+                  },
+                  {
+                    "fieldName": "pct_rows_high_critical",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    },
+                    "displayName": "High/Critical Rows (%)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-vulnerable-packages-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "74a032d3",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "rank",
+                      "expression": "`rank`"
+                    },
+                    {
+                      "name": "package_name",
+                      "expression": "`package_name`"
+                    },
+                    {
+                      "name": "confirmed_versions",
+                      "expression": "`confirmed_versions`"
+                    },
+                    {
+                      "name": "advisories",
+                      "expression": "`advisories`"
+                    },
+                    {
+                      "name": "max_score",
+                      "expression": "`max_score`"
+                    },
+                    {
+                      "name": "example_advisories",
+                      "expression": "`example_advisories`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Top Validated Vulnerable Packages"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "rank",
+                    "displayName": "Rank"
+                  },
+                  {
+                    "fieldName": "package_name",
+                    "columnWidth": 170,
+                    "displayName": "Package"
+                  },
+                  {
+                    "fieldName": "confirmed_versions",
+                    "displayName": "Confirmed Versions"
+                  },
+                  {
+                    "fieldName": "advisories",
+                    "displayName": "Advisories"
+                  },
+                  {
+                    "fieldName": "max_score",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    },
+                    "displayName": "Max Severity Score"
+                  },
+                  {
+                    "fieldName": "example_advisories",
+                    "columnWidth": 260,
+                    "displayName": "Example Advisories"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 14,
+            "width": 7,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "e2b7e4b2",
+      "displayName": "02 - Triage, ML and AI",
+      "layout": [
+        {
+          "widget": {
+            "name": "zero-score-explanations",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "73baf948",
+                  "fields": [
+                    {
+                      "name": "zero_score_explanation",
+                      "expression": "`zero_score_explanation`"
+                    },
+                    {
+                      "name": "record_type",
+                      "expression": "`record_type`"
+                    },
+                    {
+                      "name": "avg(pct_of_ecosystem_zero_scores)",
+                      "expression": "AVG(`pct_of_ecosystem_zero_scores`)"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "sum(advisories)",
+                      "expression": "SUM(`advisories`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "Why Vulnerabilities Have Zero Scores",
+                "description": {
+                  "fields": [],
+                  "value": "A recorded zero severity score is a data condition, not proof that a vulnerability has no security impact."
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(advisories)",
+                  "axis": {
+                    "title": "Advisories"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "hideGroupSeparator": false,
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "zero_score_explanation",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "scale": {
+                    "mappings": [
+                      {
+                        "color": "#2375A8",
+                        "value": "no severity in OSV"
+                      },
+                      {
+                        "color": "#52A870",
+                        "value": "OSV has only a severity label"
+                      },
+                      {
+                        "color": "#C89930",
+                        "value": "not in OSV archives"
+                      },
+                      {
+                        "color": "#C85070",
+                        "value": "malware report (no CVSS by design)"
+                      },
+                      {
+                        "color": "#15AFDD",
+                        "value": "OSV has a CVSS score"
+                      }
+                    ],
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "record_type"
+                  },
+                  {
+                    "fieldName": "avg(pct_of_ecosystem_zero_scores)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "high-critical-by-type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "d794e304",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`category`"
+                    },
+                    {
+                      "name": "sum(high_critical_advisories)",
+                      "expression": "SUM(`high_critical_advisories`)"
+                    },
+                    {
+                      "name": "category_source",
+                      "expression": "`category_source`"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "sum(pct)",
+                      "expression": "SUM(`pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "High/Critical Advisories by Weakness Type",
+                "description": {
+                  "fields": [],
+                  "value": "Weakness categories from OSV CWE mapping; each advisory is counted in one category per ecosystem."
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(pct)",
+                  "axis": {
+                    "title": "Share of High/Critical Advisories (%)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "category",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "sum(high_critical_advisories)"
+                  },
+                  {
+                    "fieldName": "category_source"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ecosystem-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f68eda1bc19db00b47d713a087_package_manager",
+                "query": {
+                  "datasetName": "31483318",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Ecosystem"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f68eda1bc19db00b47d713a087_package_manager"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-task-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f696591247803354bc3941f4de_task",
+                "query": {
+                  "datasetName": "c51d54c4",
+                  "fields": [
+                    {
+                      "name": "task",
+                      "expression": "`task`"
+                    },
+                    {
+                      "name": "task_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "A severity"
+                      }
+                    ]
+                  }
+                }
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Modeling Task"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "task",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f696591247803354bc3941f4de_task"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-split-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f696591247803354bc3941f4de_split",
+                "query": {
+                  "datasetName": "c51d54c4",
+                  "fields": [
+                    {
+                      "name": "split",
+                      "expression": "`split`"
+                    },
+                    {
+                      "name": "split_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "test"
+                      }
+                    ]
+                  }
+                }
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Data Split"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "split",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f696591247803354bc3941f4de_split"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-metric-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f696591247803354bc3941f4de_metric",
+                "query": {
+                  "datasetName": "c51d54c4",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "metric_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "pr_auc"
+                      }
+                    ]
+                  }
+                }
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Model Metric"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "metric",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f696591247803354bc3941f4de_metric"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ai-experiment-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6a1b11db68fdea3b792544d4d_experiment",
+                "query": {
+                  "datasetName": "3ee86a40",
+                  "fields": [
+                    {
+                      "name": "experiment",
+                      "expression": "`experiment`"
+                    },
+                    {
+                      "name": "experiment_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "A type"
+                      }
+                    ]
+                  }
+                }
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "AI Experiment"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "experiment",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6a1b11db68fdea3b792544d4d_experiment"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ai-metric-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6a1b11db68fdea3b792544d4d_metric",
+                "query": {
+                  "datasetName": "3ee86a40",
+                  "fields": [
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "metric_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "accuracy"
+                      }
+                    ]
+                  }
+                }
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "AI Metric"
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "metric",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6a1b11db68fdea3b792544d4d_metric"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-model-performance",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c51d54c4",
+                  "fields": [
+                    {
+                      "name": "split",
+                      "expression": "`split`"
+                    },
+                    {
+                      "name": "task",
+                      "expression": "`task`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "params",
+                      "expression": "`params`"
+                    },
+                    {
+                      "name": "note",
+                      "expression": "`note`"
+                    },
+                    {
+                      "name": "avg(value)",
+                      "expression": "AVG(`value`)"
+                    },
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "Machine Learning Model Performance",
+                "description": {
+                  "fields": [],
+                  "value": "One bar per model for the selected task, split and metric; different metrics and hyperparameter settings are never combined."
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(value)",
+                  "axis": {
+                    "title": "Metric Value"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 3,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "model",
+                  "axis": {
+                    "title": "Model"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                },
+                "color": {
+                  "fieldName": "split",
+                  "legend": {
+                    "position": "right",
+                    "title": "Split"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "task"
+                  },
+                  {
+                    "fieldName": "metric"
+                  },
+                  {
+                    "fieldName": "params"
+                  },
+                  {
+                    "fieldName": "note"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ai-prompt-evaluation",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "3ee86a40",
+                  "fields": [
+                    {
+                      "name": "experiment",
+                      "expression": "`experiment`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "endpoint",
+                      "expression": "`endpoint`"
+                    },
+                    {
+                      "name": "run_at_utc",
+                      "expression": "`run_at_utc`"
+                    },
+                    {
+                      "name": "avg(value)",
+                      "expression": "AVG(`value`)"
+                    },
+                    {
+                      "name": "version",
+                      "expression": "`version`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "AI Prompt Version Evaluation",
+                "description": {
+                  "fields": [],
+                  "value": "Prompt-engineering versions for the selected experiment and metric; unrelated experiments and metrics are never combined."
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "version",
+                  "axis": {
+                    "title": "Prompt Version"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(value)",
+                  "axis": {
+                    "title": "Metric Value"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 3,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "experiment",
+                  "legend": {
+                    "position": "right",
+                    "title": "Experiment"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(value)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 3,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "metric"
+                  },
+                  {
+                    "fieldName": "endpoint"
+                  },
+                  {
+                    "fieldName": "run_at_utc"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ml-results-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c51d54c4",
+                  "fields": [
+                    {
+                      "name": "task",
+                      "expression": "`task`"
+                    },
+                    {
+                      "name": "model",
+                      "expression": "`model`"
+                    },
+                    {
+                      "name": "split",
+                      "expression": "`split`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    },
+                    {
+                      "name": "params",
+                      "expression": "`params`"
+                    },
+                    {
+                      "name": "note",
+                      "expression": "`note`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Machine Learning Evaluation Results"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "task",
+                    "displayName": "Task"
+                  },
+                  {
+                    "fieldName": "model",
+                    "displayName": "Model"
+                  },
+                  {
+                    "fieldName": "split",
+                    "displayName": "Split"
+                  },
+                  {
+                    "fieldName": "metric",
+                    "displayName": "Metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 3,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Value"
+                  },
+                  {
+                    "fieldName": "params",
+                    "displayName": "Parameters"
+                  },
+                  {
+                    "fieldName": "note",
+                    "displayName": "Note"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ai-eval-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "3ee86a40",
+                  "fields": [
+                    {
+                      "name": "experiment",
+                      "expression": "`experiment`"
+                    },
+                    {
+                      "name": "version",
+                      "expression": "`version`"
+                    },
+                    {
+                      "name": "metric",
+                      "expression": "`metric`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "`value`"
+                    },
+                    {
+                      "name": "endpoint",
+                      "expression": "`endpoint`"
+                    },
+                    {
+                      "name": "run_at_utc",
+                      "expression": "`run_at_utc`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "AI Evaluation Results",
+                "description": {
+                  "fields": [],
+                  "value": "All runs shown used the databricks-meta-llama-3-3-70b-instruct endpoint."
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "experiment",
+                    "displayName": "Experiment"
+                  },
+                  {
+                    "fieldName": "version",
+                    "displayName": "Version"
+                  },
+                  {
+                    "fieldName": "metric",
+                    "displayName": "Metric"
+                  },
+                  {
+                    "fieldName": "value",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 3,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Value"
+                  },
+                  {
+                    "fieldName": "endpoint",
+                    "displayName": "Endpoint"
+                  },
+                  {
+                    "fieldName": "run_at_utc",
+                    "displayName": "Run At (UTC)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "triage-priority-list",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "31483318",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "vuln_id",
+                      "expression": "`vuln_id`"
+                    },
+                    {
+                      "name": "example_package",
+                      "expression": "`example_package`"
+                    },
+                    {
+                      "name": "reach_versions",
+                      "expression": "`reach_versions`"
+                    },
+                    {
+                      "name": "p_high_or_critical",
+                      "expression": "`p_high_or_critical`"
+                    },
+                    {
+                      "name": "priority_score",
+                      "expression": "`priority_score`"
+                    },
+                    {
+                      "name": "osv_cvss_score",
+                      "expression": "`osv_cvss_score`"
+                    },
+                    {
+                      "name": "ghsa_severity_label",
+                      "expression": "`ghsa_severity_label`"
+                    },
+                    {
+                      "name": "osv_says_high",
+                      "expression": "`osv_says_high`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": {
+                  "value": "Vulnerability Triage Priority List",
+                  "fields": []
+                },
+                "description": {
+                  "value": "Top 200 advisories ranked by priority score (reach × estimated severity). Filter by ecosystem with the Ecosystem control above.",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "vuln_id",
+                    "displayName": "Advisory ID"
+                  },
+                  {
+                    "fieldName": "example_package",
+                    "columnWidth": 150,
+                    "displayName": "Example Package"
+                  },
+                  {
+                    "fieldName": "reach_versions",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Affected Versions"
+                  },
+                  {
+                    "fieldName": "p_high_or_critical",
+                    "format": {
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-percent"
+                    },
+                    "displayName": "P(High/Critical)"
+                  },
+                  {
+                    "fieldName": "priority_score",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Priority Score"
+                  },
+                  {
+                    "fieldName": "osv_cvss_score",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "OSV CVSS"
+                  },
+                  {
+                    "fieldName": "ghsa_severity_label",
+                    "displayName": "GHSA Severity"
+                  },
+                  {
+                    "fieldName": "osv_says_high",
+                    "format": {
+                      "mappings": [
+                        {
+                          "alias": "Yes",
+                          "value": "true"
+                        },
+                        {
+                          "alias": "No",
+                          "value": "false"
+                        }
+                      ],
+                      "type": "alias"
+                    },
+                    "displayName": "OSV Says High"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "eca935b3",
+      "displayName": "03 - Maintenance and Release Risk",
+      "layout": [
+        {
+          "widget": {
+            "name": "registry-coverage-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "41f585c9",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "packages",
+                      "expression": "`packages`"
+                    },
+                    {
+                      "name": "found_in_registry",
+                      "expression": "`found_in_registry`"
+                    },
+                    {
+                      "name": "with_dependents",
+                      "expression": "`with_dependents`"
+                    },
+                    {
+                      "name": "with_downloads",
+                      "expression": "`with_downloads`"
+                    },
+                    {
+                      "name": "median_releases_before_snapshot",
+                      "expression": "`median_releases_before_snapshot`"
+                    },
+                    {
+                      "name": "median_days_since_last_release",
+                      "expression": "`median_days_since_last_release`"
+                    },
+                    {
+                      "name": "pct_inactive_2y",
+                      "expression": "`pct_inactive_2y`"
+                    },
+                    {
+                      "name": "pct_deprecated_now",
+                      "expression": "`pct_deprecated_now`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Registry Coverage and Maintenance"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "packages",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Packages"
+                  },
+                  {
+                    "fieldName": "found_in_registry",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Found in Registry"
+                  },
+                  {
+                    "fieldName": "with_dependents",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "With Dependents"
+                  },
+                  {
+                    "fieldName": "with_downloads",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "With Downloads"
+                  },
+                  {
+                    "fieldName": "median_releases_before_snapshot",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Releases Before Snapshot"
+                  },
+                  {
+                    "fieldName": "median_days_since_last_release",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Days Since Last Release"
+                  },
+                  {
+                    "fieldName": "pct_inactive_2y",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Inactive 2+ Years",
+                    "formatTemplate": "{{ @formatted }}%"
+                  },
+                  {
+                    "fieldName": "pct_deprecated_now",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Deprecated",
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "ecosystem-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6ea02174b8f60de96c2ee3ab5_package_manager",
+                "query": {
+                  "datasetName": "41f585c9",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6f57e19e4b9f319b51845f016_package_manager",
+                "query": {
+                  "datasetName": "c10d9cb7",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6fcc7115cbf53cf4bd8faabec_package_manager",
+                "query": {
+                  "datasetName": "9c807070",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f70893179994e50655c562c3ab_package_manager",
+                "query": {
+                  "datasetName": "0780d6fa",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f70f231b4d8dabe8012022d1dc_package_manager",
+                "query": {
+                  "datasetName": "61047dd5",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Ecosystem"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6ea02174b8f60de96c2ee3ab5_package_manager"
+                  },
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6f57e19e4b9f319b51845f016_package_manager"
+                  },
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f6fcc7115cbf53cf4bd8faabec_package_manager"
+                  },
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f70893179994e50655c562c3ab_package_manager"
+                  },
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f70f231b4d8dabe8012022d1dc_package_manager"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "watchlist-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c10d9cb7",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_name",
+                      "expression": "`package_name`"
+                    },
+                    {
+                      "name": "usage_measure",
+                      "expression": "`usage_measure`"
+                    },
+                    {
+                      "name": "usage_value",
+                      "expression": "`usage_value`"
+                    },
+                    {
+                      "name": "usage_percentile",
+                      "expression": "`usage_percentile`"
+                    },
+                    {
+                      "name": "confirmed_advisories",
+                      "expression": "`confirmed_advisories`"
+                    },
+                    {
+                      "name": "confirmed_max_score",
+                      "expression": "`confirmed_max_score`"
+                    },
+                    {
+                      "name": "releases_before_snapshot",
+                      "expression": "`releases_before_snapshot`"
+                    },
+                    {
+                      "name": "days_since_last_release",
+                      "expression": "`days_since_last_release`"
+                    },
+                    {
+                      "name": "package_deprecated",
+                      "expression": "`package_deprecated`"
+                    },
+                    {
+                      "name": "small_project",
+                      "expression": "`small_project`"
+                    },
+                    {
+                      "name": "releases_after_snapshot",
+                      "expression": "`releases_after_snapshot`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "Maintenance and Usage Watchlist",
+                "description": {
+                  "fields": [],
+                  "value": "Widely used packages that are inactive, deprecated or small projects, ranked by confirmed maximum severity and usage. Filter by ecosystem with the Ecosystem control above."
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "package_name",
+                    "columnWidth": 150,
+                    "displayName": "Package"
+                  },
+                  {
+                    "fieldName": "usage_measure",
+                    "displayName": "Usage Measure"
+                  },
+                  {
+                    "fieldName": "usage_value",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Usage Value"
+                  },
+                  {
+                    "fieldName": "usage_percentile",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Usage Percentile"
+                  },
+                  {
+                    "fieldName": "confirmed_advisories",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Confirmed Advisories"
+                  },
+                  {
+                    "fieldName": "confirmed_max_score",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Max Score"
+                  },
+                  {
+                    "fieldName": "releases_before_snapshot",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Releases Before Snapshot"
+                  },
+                  {
+                    "fieldName": "days_since_last_release",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Days Since Last Release"
+                  },
+                  {
+                    "fieldName": "package_deprecated",
+                    "format": {
+                      "mappings": [
+                        {
+                          "alias": "Yes",
+                          "value": "true"
+                        },
+                        {
+                          "alias": "No",
+                          "value": "false"
+                        }
+                      ],
+                      "type": "alias"
+                    },
+                    "displayName": "Deprecated"
+                  },
+                  {
+                    "fieldName": "small_project",
+                    "format": {
+                      "mappings": [
+                        {
+                          "alias": "Yes",
+                          "value": "true"
+                        },
+                        {
+                          "alias": "No",
+                          "value": "false"
+                        }
+                      ],
+                      "type": "alias"
+                    },
+                    "displayName": "Small Project"
+                  },
+                  {
+                    "fieldName": "releases_after_snapshot",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Releases After Snapshot"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fix-timing",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "9c807070",
+                  "fields": [
+                    {
+                      "name": "fix_timing",
+                      "expression": "`fix_timing`"
+                    },
+                    {
+                      "name": "sum(pairs)",
+                      "expression": "SUM(`pairs`)"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "sum(pct)",
+                      "expression": "SUM(`pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Fix Timing After Advisory"
+              },
+              "version": 3,
+              "mark": {
+                "layout": "stack"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(pct)",
+                  "axis": {
+                    "title": "Share of Advisory-Release Pairs (%)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "domain": {
+                      "max": 100,
+                      "min": 0
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "fix_timing",
+                  "legend": {
+                    "position": "right"
+                  },
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "sum(pairs)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 8,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "release-burst-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0780d6fa",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "pairs_with_recent_releases",
+                      "expression": "`pairs_with_recent_releases`"
+                    },
+                    {
+                      "name": "mean_releases_30d_before",
+                      "expression": "`mean_releases_30d_before`"
+                    },
+                    {
+                      "name": "mean_normal_per_30d",
+                      "expression": "`mean_normal_per_30d`"
+                    },
+                    {
+                      "name": "median_burst_ratio",
+                      "expression": "`median_burst_ratio`"
+                    },
+                    {
+                      "name": "pct_above_normal",
+                      "expression": "`pct_above_normal`"
+                    },
+                    {
+                      "name": "median_fix_gap_days",
+                      "expression": "`median_fix_gap_days`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Release Burst After Advisory"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "pairs_with_recent_releases",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Pairs With Recent Releases"
+                  },
+                  {
+                    "fieldName": "mean_releases_30d_before",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Mean Releases 30d Before"
+                  },
+                  {
+                    "fieldName": "mean_normal_per_30d",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Mean Normal Per 30d"
+                  },
+                  {
+                    "fieldName": "median_burst_ratio",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Burst Ratio"
+                  },
+                  {
+                    "fieldName": "pct_above_normal",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Pairs Above Normal",
+                    "formatTemplate": "{{ @formatted }}%"
+                  },
+                  {
+                    "fieldName": "median_fix_gap_days",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Fix Gap (Days)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "cluster-profiles-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cc9472eb",
+                  "fields": [
+                    {
+                      "name": "cluster",
+                      "expression": "`cluster`"
+                    },
+                    {
+                      "name": "packages",
+                      "expression": "`packages`"
+                    },
+                    {
+                      "name": "median_affected_versions",
+                      "expression": "`median_affected_versions`"
+                    },
+                    {
+                      "name": "median_advisories",
+                      "expression": "`median_advisories`"
+                    },
+                    {
+                      "name": "mean_max_severity",
+                      "expression": "`mean_max_severity`"
+                    },
+                    {
+                      "name": "median_days_since_last_release",
+                      "expression": "`median_days_since_last_release`"
+                    },
+                    {
+                      "name": "median_releases_180d",
+                      "expression": "`median_releases_180d`"
+                    },
+                    {
+                      "name": "pct_inactive_2y",
+                      "expression": "`pct_inactive_2y`"
+                    },
+                    {
+                      "name": "median_dependents",
+                      "expression": "`median_dependents`"
+                    },
+                    {
+                      "name": "example_packages",
+                      "expression": "`example_packages`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Cluster Profiles"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "cluster",
+                    "displayName": "Cluster"
+                  },
+                  {
+                    "fieldName": "packages",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Packages"
+                  },
+                  {
+                    "fieldName": "median_affected_versions",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Affected Versions"
+                  },
+                  {
+                    "fieldName": "median_advisories",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Advisories"
+                  },
+                  {
+                    "fieldName": "mean_max_severity",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Mean Max Severity"
+                  },
+                  {
+                    "fieldName": "median_days_since_last_release",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Days Since Last Release"
+                  },
+                  {
+                    "fieldName": "median_releases_180d",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Releases 180d"
+                  },
+                  {
+                    "fieldName": "pct_inactive_2y",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Inactive 2+ Years",
+                    "formatTemplate": "{{ @formatted }}%"
+                  },
+                  {
+                    "fieldName": "median_dependents",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Median Dependents"
+                  },
+                  {
+                    "fieldName": "example_packages",
+                    "columnWidth": 300,
+                    "displayName": "Example Packages"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "maintenance-inactivity",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "41f585c9",
+                  "fields": [
+                    {
+                      "name": "avg(pct_inactive_2y)",
+                      "expression": "AVG(`pct_inactive_2y`)"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Packages Inactive for Two Years"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(pct_inactive_2y)",
+                  "axis": {
+                    "title": "Packages Inactive for Two Years (%)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "domain": {
+                      "max": 100,
+                      "min": 0
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(pct_inactive_2y)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "latest-version-affected",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "61047dd5",
+                  "fields": [
+                    {
+                      "name": "packages",
+                      "expression": "`packages`"
+                    },
+                    {
+                      "name": "latest_affected",
+                      "expression": "`latest_affected`"
+                    },
+                    {
+                      "name": "avg(pct_latest_affected)",
+                      "expression": "AVG(`pct_latest_affected`)"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Latest Version Affected"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "package_manager",
+                  "axis": {
+                    "title": "Package Ecosystem"
+                  },
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(pct_latest_affected)",
+                  "axis": {
+                    "title": "Packages Whose Latest Version Is Affected (%)"
+                  },
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 1,
+                      "type": "max"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "domain": {
+                      "max": 100,
+                      "min": 0
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "avg(pct_latest_affected)",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 1,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "packages"
+                  },
+                  {
+                    "fieldName": "latest_affected"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 14,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "6ee6a42e",
+      "displayName": "04 - Data Validation",
+      "layout": [
+        {
+          "widget": {
+            "name": "source-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f72749199fb3344be59a9668e1_source",
+                "query": {
+                  "datasetName": "0fb1cc3f",
+                  "fields": [
+                    {
+                      "name": "source",
+                      "expression": "`source`"
+                    },
+                    {
+                      "name": "source_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Source"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "source",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f72749199fb3344be59a9668e1_source"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "measurement-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f72749199fb3344be59a9668e1_what",
+                "query": {
+                  "datasetName": "0fb1cc3f",
+                  "fields": [
+                    {
+                      "name": "what",
+                      "expression": "`what`"
+                    },
+                    {
+                      "name": "what_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Measurement"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "what",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f72749199fb3344be59a9668e1_what"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ecosystem-filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f72749199fb3344be59a9668e1_package_manager",
+                "query": {
+                  "datasetName": "0fb1cc3f",
+                  "fields": [
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "package_manager_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Ecosystem"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "package_manager",
+                    "queryName": "dashboards/01f1f1f5b0451d82b671082cee81c657/datasets/01f1f1f72749199fb3344be59a9668e1_package_manager"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "secondary-match-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0fb1cc3f",
+                  "fields": [
+                    {
+                      "name": "source",
+                      "expression": "`source`"
+                    },
+                    {
+                      "name": "what",
+                      "expression": "`what`"
+                    },
+                    {
+                      "name": "package_manager",
+                      "expression": "`package_manager`"
+                    },
+                    {
+                      "name": "total",
+                      "expression": "`total`"
+                    },
+                    {
+                      "name": "matched",
+                      "expression": "`matched`"
+                    },
+                    {
+                      "name": "match_rate_pct",
+                      "expression": "`match_rate_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showDescription": true,
+                "showTitle": true,
+                "title": "Secondary Source Match Rates",
+                "description": {
+                  "fields": [],
+                  "value": "Cross-check coverage of OSV advisory IDs and package registry metadata against the validated DiB-25 scope. Filter by source, measurement and ecosystem with the controls above."
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "source",
+                    "displayName": "Source"
+                  },
+                  {
+                    "fieldName": "what",
+                    "displayName": "Measurement"
+                  },
+                  {
+                    "fieldName": "package_manager",
+                    "displayName": "Ecosystem"
+                  },
+                  {
+                    "fieldName": "total",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Total"
+                  },
+                  {
+                    "fieldName": "matched",
+                    "format": {
+                      "abbreviation": "none",
+                      "hideGroupSeparator": false,
+                      "type": "number-plain"
+                    },
+                    "displayName": "Matched"
+                  },
+                  {
+                    "fieldName": "match_rate_pct",
+                    "format": {
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "places": 2,
+                        "type": "max"
+                      },
+                      "type": "number-plain"
+                    },
+                    "displayName": "Match Rate",
+                    "formatTemplate": "{{ @formatted }}%"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
